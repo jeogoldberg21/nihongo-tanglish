@@ -589,6 +589,145 @@ function renderQuizResult(){
   $("#qMode").addEventListener("click",function(){quiz=null;box.innerHTML="";renderQuizModesActive("");});
 }
 
+/* ---------- sentence builder game ---------- */
+var BUILDER_SENTENCES=[
+{level:"E",tamil:"Naan oru maanavan.",note:"wa = topic marker. Tamil-la subject-a topic-a set pannum, Japanese-la wa mark pannum.",tokens:[["わたしは","watashi wa"],["がくせいです","gakusei desu"]]},
+{level:"E",tamil:"Idhu oru book.",note:"kore = idhu (pakathula irukkardhu). sore = naduvula, are = dhooram.",tokens:[["これは","kore wa"],["ほんです","hon desu"]]},
+{level:"E",tamil:"Naan sushi saapduren.",note:"Object + o, verb last — Tamil order maadhiri dhaan.",tokens:[["わたしは","watashi wa"],["すしを","sushi o"],["たべます","tabemasu"]]},
+{level:"E",tamil:"Avan palli pakkam poraan.",note:"e = dhisai (towards / nokki). Ezhuthu he, ucharippu e.",tokens:[["かれは","kare wa"],["がっこうへ","gakkou e"],["いきます","ikimasu"]]},
+{level:"E",tamil:"Enakku poona pidikkum.",note:"suki (pidikkum) oda thing ga mark varum. Tamil-la order maarum, Japanese-la thing munnadi varum.",tokens:[["わたしは","watashi wa"],["ねこが","neko ga"],["すきです","suki desu"]]},
+{level:"E",tamil:"Adhu oru car.",note:"are = adhu (dhooram). kore / sore / are = pakam / nadu / dhooram.",tokens:[["あれは","are wa"],["くるまです","kuruma desu"]]},
+{level:"M",tamil:"Naan palli-la book padikkiren.",note:"de = action nadakkum idam. Tamil-la '-la' pola.",tokens:[["わたしは","watashi wa"],["がっこうで","gakkou de"],["ほんを","hon o"],["よみます","yomimasu"]]},
+{level:"M",tamil:"Avan nanban-oda station pakkam poraan.",note:"to = oda / kooda (with). Aalu kooda irundha to varum.",tokens:[["かれは","kare wa"],["ともだちと","tomodachi to"],["えきへ","eki e"],["いきます","ikimasu"]]},
+{level:"M",tamil:"Naan bus-la palli pakkam poren.",note:"de = vazhi (by bus). Tamil-la 'bus-la' nu solradhu pola.",tokens:[["わたしは","watashi wa"],["バスで","basu de"],["がっこうへ","gakkou e"],["いきます","ikimasu"]]},
+{level:"M",tamil:"Naan teacher-ku book kudkuren.",note:"ni = kodukkura aalu (-ku). Tamil-la 'teacher-ku' pola.",tokens:[["わたしは","watashi wa"],["せんせいに","sensei ni"],["ほんを","hon o"],["あげます","agemasu"]]},
+{level:"M",tamil:"Naan book-um pen-um vaanguren.",note:"Noun list panna to = '-um' (and). Rendu noun-kku naduvula varum.",tokens:[["わたしは","watashi wa"],["ほんと","hon to"],["ペンを","pen o"],["かいます","kaimasu"]]},
+{level:"M",tamil:"Avan daily 7 manikku ezhundhirupaan.",note:"ni = exact time point. Tamil-la '7 manikku' pola.",tokens:[["かれは","kare wa"],["まいにち","mainichi"],["7じに","shichi-ji ni"],["おきます","okimasu"]]},
+{level:"H",tamil:"Naan 9 manikku irundhu 5 mani varai office-la velai seiren.",note:"kara...made pair: irundhu...varai. Tamil pattern maadhiri dhaan.",tokens:[["わたしは","watashi wa"],["9じから","ku-ji kara"],["5じまで","go-ji made"],["かいしゃで","kaisha de"],["はたらきます","hatarakimasu"]]},
+{level:"H",tamil:"Naan naalaikku nanban-oda station varai nadappen.",note:"made = varai (until). Noun apram made varum.",tokens:[["わたしは","watashi wa"],["あした","ashita"],["ともだちと","tomodachi to"],["えきまで","eki made"],["あるきます","arukimasu"]]},
+{level:"H",tamil:"Avan daily bus-la palli pakkam poraan.",note:"de (vazhi) + e (dhisai) rendu onnu sentence-la varalam.",tokens:[["かれは","kare wa"],["まいにち","mainichi"],["バスで","basu de"],["がっこうへ","gakkou e"],["いきます","ikimasu"]]},
+{level:"H",tamil:"Naan netru teacher-kitta irundhu Japanese kathukitten.",note:"ni = source / kodukkura aalu. 'Teacher ni' na teacher-kitta irundhu nu artham.",tokens:[["わたしは","watashi wa"],["きのう","kinou"],["せんせいに","sensei ni"],["にほんごを","nihongo o"],["ならいました","naraimashita"]]},
+{level:"H",tamil:"Tokyo Chennai vida romba kulam.",note:"yori = vida (than). zutto = romba / innum adhigama (much).",tokens:[["とうきょうは","Tokyo wa"],["チェンナイより","Chennai yori"],["ずっと","zutto"],["さむいです","samui desu"]]},
+{level:"H",tamil:"Avan book padichadhukku apram thoonguraan.",note:"te-form + kara = apram (after doing...). yomu -> yonde -> yonde kara.",tokens:[["かれは","kare wa"],["ほんを","hon o"],["よんでから","yonde kara"],["ねます","nemasu"]]}
+];
+var builderGame=null;
+function sbShuffleTiles(n){
+  var a=[];for(var i=0;i<n;i++)a.push(i);
+  var s=shuffle(a),tries=0;
+  while(s.join(",")===a.join(",")&&tries++<10)s=shuffle(a);
+  return s;
+}
+function renderBuilderHome(){
+  var body=document.getElementById("builderGameBody");if(!body)return;
+  body.innerHTML='<p class="muted">Read the Tamil sentence, then tap the Japanese tiles in the correct order. Tap a placed tile to send it back.</p>'+
+  '<div class="sb-levels">'+
+  '<button class="btn btn-ghost" data-sb-level="E">Easy<small style="display:block;font-weight:600;color:var(--muted)">2–3 tiles · 6 sentences</small></button>'+
+  '<button class="btn btn-ghost" data-sb-level="M">Medium<small style="display:block;font-weight:600;color:var(--muted)">4 tiles · 6 sentences</small></button>'+
+  '<button class="btn btn-ghost" data-sb-level="H">Hard<small style="display:block;font-weight:600;color:var(--muted)">4–5 tiles · 6 sentences</small></button>'+
+  '</div>';
+  $$("[data-sb-level]",body).forEach(function(b){b.addEventListener("click",function(){startBuilderGame(b.getAttribute("data-sb-level"));});});
+}
+function startBuilderGame(level){
+  var pool=BUILDER_SENTENCES.filter(function(s){return s.level===level;});
+  builderGame={level:level,list:shuffle(pool),idx:0,solved:0,firstTryRight:0,round:null};
+  renderBuilderRound(true);
+}
+function newBuilderRound(){
+  var s=builderGame.list[builderGame.idx];
+  var placed=[];for(var i=0;i<s.tokens.length;i++)placed.push(null);
+  builderGame.round={placed:placed,pool:sbShuffleTiles(s.tokens.length),firstTry:true,flags:null,solved:false};
+}
+function sbPlace(tok){
+  var r=builderGame.round;if(!r||r.solved)return;
+  var slot=-1;for(var i=0;i<r.placed.length;i++){if(r.placed[i]===null){slot=i;break;}}
+  if(slot<0)return;
+  r.placed[slot]=tok;
+  r.pool=r.pool.filter(function(x){return x!==tok;});
+  r.flags=null;
+  renderBuilderRound(false);
+}
+function sbRemove(i){
+  var r=builderGame.round;if(!r||r.solved)return;
+  var tok=r.placed[i];if(tok===null)return;
+  r.placed[i]=null;r.pool.push(tok);r.flags=null;
+  renderBuilderRound(false);
+}
+function renderBuilderRound(fresh){
+  var body=document.getElementById("builderGameBody");if(!body||!builderGame)return;
+  if(builderGame.idx>=builderGame.list.length){renderBuilderResult();return;}
+  if(fresh||!builderGame.round)newBuilderRound();
+  var s=builderGame.list[builderGame.idx],r=builderGame.round;
+  var slotsHtml=r.placed.map(function(tok,i){
+    if(tok===null)return '<div class="sb-slot">'+(i+1)+'</div>';
+    var cls=(r.flags?(r.flags[i]?" is-good":" is-bad"):"");
+    return '<div class="sb-slot'+cls+'"><button type="button" class="sb-tile'+cls+'" data-sb-slot="'+i+'"><span class="sb-jp" lang="ja">'+esc(s.tokens[tok][0])+'</span><span class="sb-ro">'+esc(s.tokens[tok][1])+'</span></button></div>';
+  }).join("");
+  var poolHtml=r.pool.map(function(tok){
+    return '<button type="button" class="sb-tile" data-sb-pool="'+tok+'"><span class="sb-jp" lang="ja">'+esc(s.tokens[tok][0])+'</span><span class="sb-ro">'+esc(s.tokens[tok][1])+'</span></button>';
+  }).join("");
+  var full=true;r.placed.forEach(function(x){if(x===null)full=false;});
+  var fullJp=s.tokens.map(function(t){return t[0];}).join(" ");
+  body.innerHTML='<div class="sb-top"><span>Sentence '+(builderGame.idx+1)+' / '+builderGame.list.length+'</span><span>First-try correct: '+builderGame.firstTryRight+'</span></div>'+
+  '<p class="sb-label">Build this sentence in Japanese:</p><p class="sb-prompt">'+esc(s.tamil)+'</p>'+
+  '<div class="sb-slots">'+slotsHtml+'</div>'+
+  '<p class="sb-label">Tiles</p><div class="sb-loop">'+(poolHtml||'<span class="muted">All tiles placed</span>')+'</div>'+
+  '<div class="sb-actions"><button class="btn btn-vermilion" id="sbCheck" '+((full&&!r.solved)?"":"disabled")+'>Check answer</button>'+
+  '<button class="btn btn-ghost" id="sbClear">Clear</button>'+
+  '<button class="btn btn-speak" data-speak="'+esc(fullJp)+'"><svg><use href="#i-sound"/></svg> Listen</button></div>'+
+  '<div id="sbFeedback"></div>';
+  $$("[data-sb-pool]",body).forEach(function(b){b.addEventListener("click",function(){sbPlace(parseInt(b.getAttribute("data-sb-pool"),10));});});
+  $$("[data-sb-slot]",body).forEach(function(b){b.addEventListener("click",function(){sbRemove(parseInt(b.getAttribute("data-sb-slot"),10));});});
+  var checkBtn=document.getElementById("sbCheck"),clearBtn=document.getElementById("sbClear");
+  if(checkBtn)checkBtn.addEventListener("click",sbCheck);
+  if(clearBtn)clearBtn.addEventListener("click",function(){
+    var rr=builderGame.round;for(var i=0;i<rr.placed.length;i++)rr.placed[i]=null;
+    rr.pool=sbShuffleTiles(rr.placed.length);rr.flags=null;renderBuilderRound(false);
+  });
+}
+function markSlotClasses(flags){
+  $$(".sb-slot").forEach(function(el,i){
+    if(!el.querySelector(".sb-tile"))return;
+    el.classList.add(flags[i]?"is-good":"is-bad");
+    var b=el.querySelector(".sb-tile");if(b)b.classList.add(flags[i]?"is-good":"is-bad");
+  });
+}
+function sbCheck(){
+  var b=builderGame;if(!b||!b.round||b.round.solved)return;
+  var s=b.list[b.idx],r=b.round;
+  var flags=[];var done=true;
+  for(var i=0;i<r.placed.length;i++){if(r.placed[i]===null){done=false;break;}flags.push(r.placed[i]===i);}
+  if(!done)return;
+  var correctCount=flags.filter(function(x){return x;}).length;
+  var fb=document.getElementById("sbFeedback");if(!fb)return;
+  if(correctCount===flags.length){
+    r.solved=true;b.solved++;
+    if(r.firstTry)b.firstTryRight++;
+    addXP(5);
+    markSlotClasses(flags);
+    var last=b.idx===b.list.length-1;
+    fb.innerHTML='<div class="q-explain"><strong>Correct.</strong><div style="margin-top:.3rem">'+esc(s.note)+'</div>'+
+    '<div class="q-actions" style="justify-content:flex-start"><button class="btn btn-dark" id="sbNext">'+(last?"See result":"Next sentence")+' <svg><use href="#i-arrow"/></svg></button></div></div>';
+    var cb=document.getElementById("sbCheck");if(cb)cb.disabled=true;
+    var nb=document.getElementById("sbNext");
+    if(nb)nb.addEventListener("click",function(){b.idx++;renderBuilderRound(true);});
+  }else{
+    r.firstTry=false;r.flags=flags;
+    fb.innerHTML='<div class="q-explain bad"><strong>Not quite — '+correctCount+' of '+flags.length+' tiles are in the right place.</strong><div style="margin-top:.3rem">Tap a wrong tile to send it back, then tap the correct one.</div></div>';
+    markSlotClasses(flags);
+  }
+}
+function renderBuilderResult(){
+  var body=document.getElementById("builderGameBody");if(!body||!builderGame)return;
+  var total=builderGame.list.length;
+  body.innerHTML='<div class="q-result"><div class="score">'+builderGame.firstTryRight+' / '+total+'</div>'+
+  '<p style="font-weight:800;font-size:1.15rem">sentences correct on first try.</p>'+
+  '<p class="muted">'+builderGame.solved+' of '+total+' sentences completed.</p></div>'+
+  '<div class="q-actions"><button class="btn btn-vermilion" id="sbAgain">Play again <svg><use href="#i-arrow"/></svg></button>'+
+  '<button class="btn btn-ghost" id="sbChange">Change level</button></div>';
+  document.getElementById("sbAgain").addEventListener("click",function(){startBuilderGame(builderGame.level);});
+  document.getElementById("sbChange").addEventListener("click",function(){renderBuilderHome();});
+}
+
 /* ---------- thodakkam init ---------- */
 updateStreak();
 renderBadges();
@@ -602,6 +741,12 @@ initFlashcards();
 renderKanji();
 renderGrammar();
 renderPhrases(D.phrases[0].id);
+renderBuilderHome();
+var builderCard=document.getElementById("builderModeCard");
+if(builderCard)builderCard.addEventListener("click",function(){
+  var sg=document.getElementById("sentenceGame");
+  if(sg)sg.scrollIntoView({behavior:"smooth",block:"start"});
+});
 $$("#quizModes button").forEach(function(b){b.addEventListener("click",function(){startQuiz(b.getAttribute("data-quiz-mode"));});});
 var hash=(location.hash||"").replace("#","");
 if(hash&&VIEWS.indexOf(hash)>=0)showView(hash);else showView("today");

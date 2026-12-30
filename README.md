@@ -21,7 +21,7 @@ Tamil and Japanese share the same word order (subject → object → verb), so t
 - **Kanji** — 74 core kanji with the Tamil meaning under every tile, search by meaning/reading/word, and a Jisho/WaniKani-style entry: JLPT badge, topic, stroke count, reading pills (kun/on-yomi when online data loads), example word with Tamil gloss, and a link to the stroke-order animation on Jisho
 - **Grammar** — 11 lessons explained in Tanglish with examples and Tamil-learner mistake warnings
 - **Phrases** — 5 real-life dialogues (self-introduction, restaurant, train, shopping, everyday talk) with audio
-- **Practice** — 10-question quizzes (Kana, Particles, Words, Kanji, Mixed) with a Tamil note after every answer
+- **Practice** — 10-question quizzes (Kana, Particles, Words, Kanji, Mixed) with a Tamil note after every answer, plus a **Sentence Builder** tile game (Easy/Medium/Hard) where you tap Japanese tiles into order to match a Tamil sentence
 - **Progress** — XP, day streak, words known and lesson completion, saved locally in your browser (no account)
 
 ## Run it
