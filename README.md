@@ -70,12 +70,6 @@ Everything is data-driven. To add words, edit `vocabRaw` in `js/data.js` — eac
 - [ ] Dark mode
 - [ ] PWA for offline use / installability
 
-## Deployment
-
-Live site: https://jeogoldberg21.github.io/nihongo-tanglish/
-
-Hosted on GitHub Pages from the `main` branch (root folder). Every push to `main` redeploys automatically in about a minute. There is no build step — Pages serves the static files as-is.
-
 ## License
 
 No license specified yet. Add a `LICENSE` file if you want others to reuse the code.
