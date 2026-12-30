@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N5 Tanglish — Japanese kattrukol</title>
+<meta name="description" content="N5 Japanese kattrukolvadhu Tamil vazhiyil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Noto+Sans+JP:wght@400;500;700;900&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></symbol>
+  <symbol id="i-kana" viewBox="0 0 24 24"><path d="M4 20 10 4h4l6 16M6.5 14h11M12 4v16"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.8 5.8l2 2M16.2 16.2l2 2M18.2 5.8l-2 2M7.8 16.2l-2 2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 3h13a1 1 0 0 1 1 1v16H6a1 1 0 0 1-1-1zM5 19V3M9 7h6M9 11h6"/></symbol>
+  <symbol id="i-kanji" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3-2 4.5-2 7a2 2 0 0 0 4 0c0-1-.5-1.8-.5-1.8C16 10 18 12.2 18 15a6 6 0 0 1-12 0c0-4 3.5-6 6-12z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="#today" data-go="today">
+      <span class="brand-mark" lang="ja">あ</span>
+      <span><strong>N5 Tanglish</strong><small>Japanese for Tamilians</small></span>
+    </a>
+    <nav class="side-nav" aria-label="Main">
+      <button data-nav="today" class="active"><svg><use href="#i-home"/></svg>Home</button>
+      <button data-nav="kana"><svg><use href="#i-kana"/></svg>Kana</button>
+      <button data-nav="particles"><svg><use href="#i-dot"/></svg>Particles</button>
+      <button data-nav="words"><svg><use href="#i-book"/></svg>Words</button>
+      <button data-nav="kanji"><svg><use href="#i-kanji"/></svg>Kanji</button>
+      <button data-nav="grammar"><svg><use href="#i-list"/></svg>Grammar</button>
+      <button data-nav="phrases"><svg><use href="#i-chat"/></svg>Phrases</button>
+      <button data-nav="practice"><svg><use href="#i-target"/></svg>Practice</button>
+    </nav>
+    <div class="side-note">
+      <p>Tamil and Japanese use the same word order: subject, object, verb. The verb comes last.</p>
+      <button class="btn btn-dark btn-block" data-go="particles">See particles <svg><use href="#i-arrow"/></svg></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <a class="brand brand-sm" href="#today" data-go="today"><span class="brand-mark" lang="ja">あ</span><strong>N5 Tanglish</strong></a>
+      <div class="top-unit" aria-hidden="true"><span class="top-unit-chip" lang="ja">N5</span><span><strong>Basic Japanese</strong><small>through Tamil</small></span></div>
+      <div class="top-stats">
+        <span class="pill"><svg><use href="#i-flame"/></svg><span id="streakBadge">1 day streak</span></span>
+        <span class="pill pill-gold"><svg><use href="#i-star"/></svg><span id="xpBadge">0 XP</span></span>
+      </div>
+    </header>
+
+    <!-- THODAKKAM -->
+    <section class="view active" id="view-today">
+      <div class="page-head">
+        <h1>Learn Japanese,<br><span>through Tamil.</span></h1>
+        <p>All explanations are in Tamil written in English letters (Tanglish). Every word shows Japanese, its pronunciation in romaji, and the Tamil meaning.</p>
+      </div>
+      <div id="todayStats" class="stat-strip"></div>
+      <div class="two-col">
+        <div class="panel spotlight">
+          <div class="panel-head"><h2>Particle of the day</h2><button class="link-btn" data-go="particles">All particles <svg><use href="#i-arrow"/></svg></button></div>
+          <div id="particleSpotlight"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Your N5 path</h2><span class="muted" id="pathPct"></span></div>
+          <div id="todayModules" class="module-list"></div>
+        </div>
+      </div>
+      <div class="panel compare-banner">
+        <div>
+          <h2>One sentence, two languages, same order</h2>
+          <p class="sentence-line"><span lang="ja">わたしは がっこうで ほんを よみます。</span></p>
+          <p class="romaji">Watashi wa gakkou de hon o yomimasu.</p>
+          <p class="tamil-line">Naan palli-la book-ah padikkiren. Subject, idam, object, verb — Tamil order dhaan.</p>
+        </div>
+        <button class="btn btn-vermilion" data-go="grammar">See basic sentence grammar <svg><use href="#i-arrow"/></svg></button>
+      </div>
+    </section>
+
+    <!-- KANA -->
+    <section class="view" id="view-kana">
+      <div class="page-head"><h1>Kana</h1><p>Japanese has 46 kana. Each kana is one sound. Tap a tile to see a note and hear it.</p></div>
+      <div class="seg-tabs" role="tablist">
+        <button data-kana-tab="hira" class="active">Hiragana <span lang="ja">ひらがな</span></button>
+        <button data-kana-tab="kata">Katakana <span lang="ja">カタカナ</span></button>
+      </div>
+      <div id="kanaGrid" class="kana-grid"></div>
+      <div id="kanaDetail" class="detail-panel"></div>
+      <h2 class="subhead">Voiced sounds — dakuten <span lang="ja">゛ ゜</span></h2>
+      <p class="muted">Indha chinna kurigal sound-a maattrum. Tamil-la idhu illa. Artham maaridum.</p>
+      <div id="kanaCombo" class="combo-row"></div>
+      <div class="panel practice-cta"><div><h3>Kana practice</h3><p>10 questions. A Tamil note appears after each answer.</p></div><button class="btn btn-dark" data-quiz-mode="kana">Start practice <svg><use href="#i-arrow"/></svg></button></div>
+    </section>
+
+    <!-- PARTICLES -->
+    <section class="view" id="view-particles">
+      <div class="page-head">
+        <h1>Particles — Tamil suffixes as separate words</h1>
+        <p>Tamil-la ending-a ottividuven: <strong>palli-<u>ku</u></strong>, <strong>book-<u>ah</u></strong>, <strong>en-<u>oda</u></strong>. Japanese-layum adhe velaiyai oru chinna word noun-ku apram vekkum. Andha word dhaan particle.</p>
+      </div>
+
+      <div class="panel rule-panel">
+        <h2>The one rule to remember</h2>
+        <div class="rule-flow">
+          <span class="rule-block">Noun</span><span class="rule-plus">+</span><span class="rule-block particle-block">Particle</span><span class="rule-plus">=</span><span class="rule-block">role in the sentence</span>
+        </div>
+        <p><strong lang="ja">がっこうに</strong> <span class="romaji-inline">gakkou ni</span> = palli-<strong>ku</strong>. <strong lang="ja">ほんを</strong> <span class="romaji-inline">hon o</span> = book-<strong>ah</strong>. Tamil suffix, Japanese separate word — avlo dhaan difference.</p>
+      </div>
+
+      <div id="particleChips" class="particle-chips"></div>
+      <div id="particleDetail"></div>
+
+      <h2 class="subhead">The big confusion: <span lang="ja">は wa</span> vs <span lang="ja">が ga</span></h2>
+      <div class="versus-grid">
+        <article class="versus wa-card">
+          <div class="versus-title"><span lang="ja">は</span><div><strong>wa — topic</strong><small>Ezhuthu ha, ucharippu wa</small></div></div>
+          <p><strong>Vilakkam:</strong> “Indha topic pathi solla poren” endru set panra kurippu. Pazhaiya / therindha information-kum idhu dhaan. Tamil-la urerveet-la subject-a vida maattom; Japanese topic-a mattum mark pannum.</p>
+          <p class="example-jp" lang="ja">わたしは がくせいです。</p><p class="romaji">Watashi wa gakusei desu.</p><p>Naan oru maanavan.</p>
+          <p class="mistake"><strong>Watch out:</strong> <span lang="ja">は</span> = “-um” illa. Wa = topic. Mo = -um (naanum).</p>
+        </article>
+        <article class="versus ga-card">
+          <div class="versus-title"><span lang="ja">が</span><div><strong>ga — subject-a highlight</strong><small>“Yaar / edhu?” kelvi oda badhil</small></div></div>
+          <p><strong>Vilakkam:</strong> Pudhu information-a introduce panra subject. “Irukku” sentence-layum ga varum.</p>
+          <p class="example-jp" lang="ja">だれが きましたか。…たなかさんが きました。</p><p class="romaji">Dare ga kimashita ka? … Tanaka-san ga kimashita.</p><p>Yaaru vandhaanga? … Tanaka dhaan vandhaaru.</p>
+          <p class="mistake"><strong>Remember:</strong> topic set panna wa. Yaaru/edhu endru badhil panna ga.</p>
+        </article>
+      </div>
+
+      <h2 class="subhead">Ni, e, de — three answers to “where?”</h2>
+      <div class="decision-grid">
+        <article><span class="decision-char" lang="ja">に ni</span><h3>Endpoint / point</h3><p>Tamil: <strong>-ku / -ukku</strong>. Neramum <strong>-ku</strong>.</p><ul><li><span lang="ja">がっこうに いきます</span> — palli-ku poren</li><li><span lang="ja">7じに おきます</span> — 7 manikku ezhundhiruppen</li><li><span lang="ja">へやに ねこが います</span> — room-la poona irukku</li></ul><p class="mini-rule">Pogum idam, kudukkum aalu, exact neram, irukkum idam.</p></article>
+        <article><span class="decision-char" lang="ja">へ e</span><h3>Direction</h3><p>Tamil: <strong>-ku / pakkam</strong>.</p><ul><li><span lang="ja">がっこうへ いきます</span> — palli pakkam poren</li><li><span lang="ja">にほんへ いきたい</span> — Japan poganum</li></ul><p class="mini-rule">“Nokki” poguradhu. Ezhuthu へ, ucharippu <strong>e</strong>.</p></article>
+        <article><span class="decision-char" lang="ja">で de</span><h3>Action nadakkum idam</h3><p>Tamil: <strong>-la</strong> (idam). Vazhi na <strong>-aal / vechi</strong>.</p><ul><li><span lang="ja">とうきょうで はたらきます</span> — Tokyo-la velai seiren</li><li><span lang="ja">バスで いきます</span> — bus-la poren</li></ul><p class="mini-rule">Action nadakkum idam. “Bus-la / pen-la” endru vazhiyum.</p></article>
+      </div>
+      <p class="callout"><strong>Remember:</strong> <span lang="ja">に</span> = reach / point · <span lang="ja">へ</span> = nokki · <span lang="ja">で</span> = anga seiren. Tamil-la: <em>palli-<u>ku</u> poren</em> (ni/e), <em>palli-<u>la</u> padikkiren</em> (de).</p>
+
+      <h2 class="subhead">Sentence builder — see the word order</h2>
+      <p class="muted">Pick a scene. Japanese and Tamil use the same order: subject, place, object, verb.</p>
+      <div id="builderScenes" class="scene-row"></div>
+      <div id="builderOutput"></div>
+
+      <h2 class="subhead">All N5 particles — cheat sheet</h2>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Particle</th><th>Pronunciation</th><th>In Tamil</th><th>Example</th></tr></thead><tbody id="particleTableBody"></tbody></table></div>
+      <div class="panel practice-cta"><div><h3>Particle practice</h3><p>Choose the correct particle for each blank. Notes are in Tamil.</p></div><button class="btn btn-vermilion" data-quiz-mode="particle">Start practice <svg><use href="#i-arrow"/></svg></button></div>
+    </section>
+
+    <!-- SOLLUKKAL -->
+    <section class="view" id="view-words">
+      <div class="page-head"><h1>Words &amp; flashcards</h1><p>Tap a card to see the answer (romaji + Tamil meaning). Marking “Mark known” removes it from your review list.</p></div>
+      <div id="themeChips" class="chip-row"></div>
+      <div class="flash-wrap">
+        <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Flip card">
+          <div class="fc-inner">
+            <div class="fc-face fc-front"><span class="fc-theme" id="fcTheme"></span><div class="fc-jp" id="fcFrontJp" lang="ja"></div><p class="fc-hint">Tap to flip</p></div>
+            <div class="fc-face fc-back"><div class="fc-romaji" id="fcRomaji"></div><div class="fc-ta" id="fcTa" style="font-size:1.35rem;font-weight:800;color:#fff"></div></div>
+          </div>
+        </div>
+        <div class="fc-controls">
+          <button class="btn btn-ghost" id="fcPrev">← Previous</button>
+          <button class="btn btn-speak" id="fcSpeak"><svg><use href="#i-sound"/></svg> Listen</button>
+          <button class="btn btn-ghost" id="fcShuffle">Shuffle</button>
+          <button class="btn btn-ghost" id="fcNext">Next →</button>
+          <button class="btn btn-dark" id="fcKnown"><svg><use href="#i-check"/></svg> <span>Mark known</span></button>
+        </div>
+        <p class="fc-meta" id="fcMeta"></p>
+      </div>
+      <h2 class="subhead">Word list</h2><div id="vocabList" class="vocab-list"></div>
+    </section>
+
+    <!-- KANJI -->
+    <section class="view" id="view-kanji">
+      <div class="page-head"><h1>Kanji</h1><p>N5 has about 103 kanji. Here are the core 74. Start with the kanji below and use Previous / Next to move one by one. Search, or tap any kanji in the grid, to jump to it — the Tamil meaning is under every kanji.</p></div>
+      <div class="kanji-tools">
+        <input id="kanjiSearch" type="search" placeholder="Search by meaning (Tamil or English), reading, or word…" aria-label="Search kanji">
+      </div>
+      <p class="muted" id="kanjiCount" style="font-weight:700"></p>
+      <div id="kanjiDetail"></div>
+      <h2 class="subhead" style="margin-top:2rem">Browse all kanji</h2>
+      <div id="kanjiGrid" class="kanji-grid"></div>
+    </section>
+
+    <!-- ILAKKANAM -->
+    <section class="view" id="view-grammar">
+      <div class="page-head"><h1>Grammar</h1><p>Every lesson is explained in Tamil. The “Watch out” box covers common mistakes for Tamil learners.</p></div>
+      <div id="grammarList" class="grammar-list"></div>
+    </section>
+
+    <!-- VAARTHAIGAL -->
+    <section class="view" id="view-phrases">
+      <div class="page-head"><h1>Phrases</h1><p>Useful sentences for real situations. Tap the speaker icon to hear each line.</p></div>
+      <div id="phraseTabs" class="chip-row"></div>
+      <div id="phraseBody"></div>
+    </section>
+
+    <!-- PAYIRCHI -->
+    <section class="view" id="view-practice">
+      <div class="page-head"><h1>Practice</h1><p>10 questions per round. After each answer, a Tamil note appears.</p></div>
+      <div class="quiz-modes" id="quizModes">
+        <button data-quiz-mode="kana"><span lang="ja">あ</span><strong>Kana</strong><small>Symbol → sound</small></button>
+        <button data-quiz-mode="particle"><span lang="ja">は</span><strong>Particles</strong><small>wa / ga / ni / o …</small></button>
+        <button data-quiz-mode="vocab"><span lang="ja">語</span><strong>Words</strong><small>Word → Tamil meaning</small></button>
+        <button data-quiz-mode="kanji"><span lang="ja">日</span><strong>Kanji</strong><small>Kanji → Tamil meaning</small></button>
+        <button data-quiz-mode="mixed"><span lang="ja">問</span><strong>Mixed</strong><small>All mixed</small></button>
+      </div>
+      <div id="quizBox"></div>
+    </section>
+
+    <footer class="footer"><p><strong>N5 Tanglish</strong> · Progress is saved on this device only (no login).</p></footer>
+  </div>
+</div>
+
+<nav class="bottom-nav" aria-label="Main mobile">
+  <button data-nav="today" class="active"><svg><use href="#i-home"/></svg>Home</button>
+  <button data-nav="kana"><svg><use href="#i-kana"/></svg>Kana</button>
+  <button data-nav="particles"><svg><use href="#i-dot"/></svg>Particles</button>
+  <button data-nav="words"><svg><use href="#i-book"/></svg>Words</button>
+  <button data-nav="practice"><svg><use href="#i-target"/></svg>Practice</button>
+</nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
