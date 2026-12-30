@@ -4,6 +4,8 @@
 ![No build](https://img.shields.io/badge/build-none-green)
 ![Vanilla JS](https://img.shields.io/badge/HTML%20%2F%20CSS%20%2F%20JS-vanilla-blue)
 
+**Live site:** [https://jeogoldberg21.github.io/nihongo-tanglish/](https://jeogoldberg21.github.io/nihongo-tanglish/)
+
 ![N5 Tanglish home page](assets/screenshot.png)
 
 Learn **JLPT N5 Japanese through Tamil** — with an English UI, but every explanation in spoken Tamil written in English letters (Tanglish), the way Tamil speakers actually talk.
