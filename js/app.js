@@ -170,33 +170,36 @@ function renderSpotlight(){
 }
 
 /* ---------- kana ---------- */
-var kanaScript="hira";
+var kanaScript="hira",currentKanaIndex=0;
 function kanaChar(entry){return kanaScript==="hira"?entry[0]:entry[1];}
 function renderKana(){
   var grid=$("#kanaGrid");if(!grid)return;
   $$("[data-kana-tab]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-kana-tab")===kanaScript);});
   grid.innerHTML=D.kana.map(function(k,i){
-    var seen=(state.kanaSeen||[]).indexOf(kanaScript+i)>=0;
-    return '<button class="kana-tile'+(seen?" seen":"")+'" data-kana="'+i+'" aria-label="'+esc(kanaChar(k))+' sound '+esc(k[2])+'"><span class="ch" lang="ja">'+esc(kanaChar(k))+'</span><span class="ro">'+esc(k[2])+'</span></button>';
+    return '<button class="kana-tile'+(i===currentKanaIndex?" active":"")+'" data-kana="'+i+'" aria-label="'+esc(kanaChar(k))+' sound '+esc(k[2])+'"><span class="ch" lang="ja">'+esc(kanaChar(k))+'</span><span class="ro">'+esc(k[2])+'</span></button>';
   }).join("");
   $$("[data-kana-tab]").forEach(function(b){
-    b.onclick=function(){kanaScript=b.getAttribute("data-kana-tab");renderKana();showKanaDetail(0,true);};
+    b.onclick=function(){kanaScript=b.getAttribute("data-kana-tab");currentKanaIndex=0;renderKana();showKanaDetail(0,true);};
   });
   $$(".kana-tile",grid).forEach(function(t){t.addEventListener("click",function(){showKanaDetail(parseInt(t.getAttribute("data-kana"),10));});});
   var combo=$("#kanaCombo");
   if(combo)combo.innerHTML=D.combos.map(function(c){return '<div class="combo"><span lang="ja">'+esc(c.jp)+'</span> · '+esc(c.ro)+'<div class="muted" style="font-size:.85rem;font-weight:600">'+esc(c.note)+'</div></div>';}).join("");
-  showKanaDetail(0,true);
+  showKanaDetail(currentKanaIndex,true);
+}
+function updateKanaTileState(){
+  $$(".kana-tile").forEach(function(t){
+    var ti=parseInt(t.getAttribute("data-kana"),10);
+    t.classList.toggle("active",ti===currentKanaIndex);
+  });
 }
 function showKanaDetail(i,silent){
   var k=D.kana[i];if(!k)return;
+  currentKanaIndex=i;
   var id=kanaScript+i;
   if(!silent&&(state.kanaSeen||[]).indexOf(id)<0){
     state.kanaSeen.push(id);save();
-    $$(".kana-tile").forEach(function(t){
-      var ti=parseInt(t.getAttribute("data-kana"),10);
-      t.classList.toggle("seen",(state.kanaSeen||[]).indexOf(kanaScript+ti)>=0);
-    });
   }
+  updateKanaTileState();
   var box=$("#kanaDetail");if(!box)return;
   box.innerHTML='<div class="big" lang="ja">'+esc(kanaChar(k))+'</div>'+
     '<div style="flex:1;min-width:220px"><h2 style="color:#fff">'+esc(k[2])+' '+(kanaScript==="hira"?"— hiragana ":"— katakana ")+'<span lang="ja" style="font-weight:700">'+esc(kanaScript==="hira"?k[1]:k[0])+'</span></h2>'+

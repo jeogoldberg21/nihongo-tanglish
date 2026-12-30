@@ -124,7 +124,8 @@ a{color:var(--verm)}
 .kana-tile:hover{border-color:var(--verm);transform:translateY(-2px)}
 .kana-tile .ch{font-family:"Noto Sans JP",sans-serif;font-size:2rem;font-weight:700;line-height:1.15;display:block}
 .kana-tile .ro{color:var(--muted);font-weight:800;font-size:.88rem}
-.kana-tile.seen{border-color:#9dc9ac;background:var(--green-soft)}
+.kana-tile.active{border-color:var(--verm);background:var(--verm-soft)}
+.kana-tile.active .ch{color:var(--verm)}
 .detail-panel{background:var(--ink);color:#fff;border-radius:var(--radius);padding:1.4rem;margin-top:1.15rem;display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap}
 .detail-panel .big{font-family:"Noto Sans JP",sans-serif;font-size:3.6rem;font-weight:900;line-height:1;background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.22);border-radius:20px;padding:.35em .45em}
 .detail-panel p{color:#d6dde8;margin:.25rem 0;max-width:52ch}
