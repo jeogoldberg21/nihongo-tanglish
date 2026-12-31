@@ -26,6 +26,7 @@
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3-2 4.5-2 7a2 2 0 0 0 4 0c0-1-.5-1.8-.5-1.8C16 10 18 12.2 18 15a6 6 0 0 1-12 0c0-4 3.5-6 6-12z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h7M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="14" cy="7" r="2.2"/><circle cx="8" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></symbol>
 </svg>
 
 <div class="app">
@@ -43,6 +44,7 @@
       <button data-nav="grammar"><svg><use href="#i-list"/></svg>Grammar</button>
       <button data-nav="phrases"><svg><use href="#i-chat"/></svg>Phrases</button>
       <button data-nav="practice"><svg><use href="#i-target"/></svg>Practice</button>
+      <button data-nav="notes"><svg><use href="#i-note"/></svg>Notes</button>
       <button data-nav="settings"><svg><use href="#i-gear"/></svg>Settings</button>
     </nav>
     <div class="side-note">
@@ -55,6 +57,7 @@
     <header class="topbar">
       <a class="brand brand-sm" href="#today" data-go="today"><span class="brand-mark" lang="ja">あ</span><strong data-i18n="brandName">N5 Tanglish</strong></a>
       <div class="top-unit" aria-hidden="true"><span class="top-unit-chip" lang="ja">N5</span><span><strong>Basic Japanese</strong><small data-i18n="topUnitSub">through Tamil</small></span></div>
+      <button type="button" class="icon-btn top-notes-btn" data-go="notes" aria-label="Study notes"><svg><use href="#i-note"/></svg></button>
       <button type="button" class="icon-btn top-settings-btn" data-go="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
       <div class="top-stats">
         <span class="pill"><svg><use href="#i-flame"/></svg><span id="streakBadge">1 day streak</span></span>
@@ -226,6 +229,24 @@
         <div class="panel-head"><h2>Writing practice</h2><span class="muted">Trace the character</span></div>
         <div id="writingGameBody"></div>
       </div>
+    </section>
+
+    <!-- KURIPPUGAL / STUDY NOTES -->
+    <section class="view" id="view-notes">
+      <div class="page-head"><h1>Study notes</h1><p>Our own complete N5 notes, generated from the lessons in your chosen language. Download them as a single file for offline study, or print / save as PDF.</p></div>
+      <div class="notes-bar no-print">
+        <button class="btn btn-vermilion" id="notesDownloadBtn" type="button">Download notes</button>
+        <button class="btn btn-ghost" id="notesPrintBtn" type="button">Print / Save as PDF</button>
+      </div>
+      <div class="chip-row no-print" id="notesJumps" aria-label="Jump to section">
+        <button type="button" data-notes-jump="notes-kana">Kana</button>
+        <button type="button" data-notes-jump="notes-particles">Particles</button>
+        <button type="button" data-notes-jump="notes-kanji">Kanji</button>
+        <button type="button" data-notes-jump="notes-words">Words</button>
+        <button type="button" data-notes-jump="notes-grammar">Grammar</button>
+        <button type="button" data-notes-jump="notes-phrases">Phrases</button>
+      </div>
+      <div id="notesBody"></div>
     </section>
 
     <!-- AMAIVU / SETTINGS -->

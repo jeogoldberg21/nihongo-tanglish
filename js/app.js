@@ -225,6 +225,7 @@ function setLang(lang,quiet){
   quiz=null;var qb=$("#quizBox");if(qb)qb.innerHTML="";renderQuizModesActive("");
   builderGame=null;renderBuilderHome();
   writing=null;renderWritingHome();
+  renderNotes();
   if(!quiet){var TOASTS={ta:"Ippo Tamil (Tanglish) vazhiyil padichitu irukkeenga!",hi:"Ab Hindi (Hinglish) mein seekh rahe ho — badhai ho!",ml:"Ippo Malayalam (Manglish) vazhiyil padichukondirikkukayanu!",ne:"Ab tapai Nepali (Nepglish) ma sikdairahanu bhayeko cha — badhai chha!"};toast(TOASTS[LANG()]||TOASTS.ta);}
 }
 var toastTimer=null;
@@ -293,7 +294,7 @@ function speak(text){
 if("speechSynthesis" in window){window.speechSynthesis.getVoices();}
 
 /* ---------- vazhi (navigation) ---------- */
-var VIEWS=["today","kana","particles","words","kanji","grammar","phrases","practice","settings"];
+var VIEWS=["today","kana","particles","words","kanji","grammar","phrases","practice","notes","settings"];
 function showView(name){
   if(VIEWS.indexOf(name)<0)name="today";
   $$(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+name);});
@@ -301,6 +302,7 @@ function showView(name){
   try{history.replaceState(null,"","#"+name);}catch(e){}
   window.scrollTo({top:0,behavior:"smooth"});
   if(name==="today")renderToday();
+  if(name==="notes")renderNotes();
 }
 document.addEventListener("click",function(e){
   var sp=e.target.closest("[data-speak]");if(sp){e.preventDefault();speak(sp.getAttribute("data-speak"));return;}
@@ -1005,6 +1007,74 @@ function renderBuilderResult(){
   document.getElementById("sbChange").addEventListener("click",function(){renderBuilderHome();});
 }
 
+/* ---------- kurippugal / study notes ----------
+   Our own offline handbook, generated from the lesson data in the currently
+   selected language. The same fragment powers the on-page preview, the
+   downloadable standalone HTML file, and the print stylesheet. */
+var NOTES_INTRO={
+ ta:{title:"N5 Quick Notes — eppadi padikkanum?",html:'<p><strong>1. Word order:</strong> Japanese-layum Tamil-layum order onnudhaan — <strong>subject, object, verb</strong>. Verb eppovum kadasiya varum. <span lang="ja">わたしは ほんを よみます</span> = Naan book-a padikkiren. English order-a copy pannaadhinga.</p><p><strong>2. Golden particle rules:</strong> <span lang="ja">は wa</span> = topic set panradhu. <span lang="ja">が ga</span> = yaar/enthu kelvi oda badhil. <span lang="ja">を o</span> = object (-a). <span lang="ja">に ni</span> = pogum idam / neram (-ku). <span lang="ja">で de</span> = action nadakkum idam (-la) illa vazhi (-aal). Palli-<u>ku</u> poren (ni) vs palli-<u>la</u> padikkiren (de) — indha oru difference-a nyabagam veikkalam.</p><p><strong>3. Study plan:</strong> Modhala kana (46 hiragana + 46 katakana) — sound oda serthu kelunga. Apram particles-a Tamil suffix oda compare pannunga. Daily 10 words flashcards-la, writing practice-la kana trace pannunga, kadasiya grammar lessons-a order-la padichu phrases-a vaaya vittu pesunga. Daily konjam, thodandhu — avlo dhaan secret.</p>'},
+ hi:{title:"N5 Quick Notes — kaise padhen?",html:'<p><strong>1. Shabd kram:</strong> Japanese aur Hindi dono mein kram ek hai — <strong>karta, karma, kriya</strong>. Kriya hamesha aakhir mein aati hai. <span lang="ja">わたしは ほんを よみます</span> = Main kitaab padh raha hoon. English kram ki nakal mat karo.</p><p><strong>2. Sunehre particle niyam:</strong> <span lang="ja">は wa</span> = vishaya set karna. <span lang="ja">が ga</span> = kaun/kya sawal ka jawab. <span lang="ja">を o</span> = karma (-ko). <span lang="ja">に ni</span> = jaane ki jagah / samay. <span lang="ja">で de</span> = kaam hone ki jagah (-mein) ya sadhan (-se). School JA raha hoon (ni) vs school MEIN padh raha hoon (de) — bas ye ek farak yaad rakho.</p><p><strong>3. Padhai ki yojana:</strong> Pehle kana (46 hiragana + 46 katakana) — awaz ke saath suno. Phir particles ko Hindi postposition se milao. Roz 10 shabda flashcards mein, writing practice mein kana trace karo, aakhir mein grammar lessons kram se padhkar phrases zor se bolo. Roz thoda, lagatar — bas yahi rahasya hai.</p>'},
+ ml:{title:"N5 Quick Notes — engane padikkuka?",html:'<p><strong>1. Vaakku order:</strong> Japanese-ilum Malayalam-ilum order onnu dhaan — <strong>subject, object, verb</strong>. Verb eppozhum avasanam varum. <span lang="ja">わたしは ほんを よみます</span> = Njan pusthakathine vaayikkunnu. English order copy cheyyaalla.</p><p><strong>2. Golden particle rules:</strong> <span lang="ja">は wa</span> = topic set cheyyunnu. <span lang="ja">が ga</span> = aar/enthu chodyathinde utharam. <span lang="ja">を o</span> = object (-ine). <span lang="ja">に ni</span> = pokunna sthalam / neram (-ekku). <span lang="ja">で de</span> = kriya nadakkunna sthalam (-il) illa vazhi (-kondu). School-<u>ilekku</u> pokunnu (ni) vs school-<u>il</u> padikkunnu (de) — ee oru vyathyasam orkkuka.</p><p><strong>3. Padana plan:</strong> Aadyam kana (46 hiragana + 46 katakana) — soundodu kelkka. Pinnidu particles-ine Malayalam suffix-umayi thulana cheyyuka. Dhinamum 10 vaakkukal flashcards-il, writing practice-il kana trace cheyyuka, avasanam grammar lessons order-il vaayichu phrases urathu parayuka. Dhinamum koncham, thudarchayodu — athra dhaan rahasyam.</p>'},
+ ne:{title:"N5 Quick Notes — kasari padhne?",html:'<p><strong>1. Shabd kram:</strong> Japanese ra Nepali duwai ma kram eutai ho — <strong>karta, karma, kriya</strong>. Kriya sadai antya ma aauchha. <span lang="ja">わたしは ほんを よみます</span> = Ma kitab padhchhu. Angrezi kram ko sarna nagarnuhos.</p><p><strong>2. Sunine particle niyam haru:</strong> <span lang="ja">は wa</span> = vishaya set garnu. <span lang="ja">が ga</span> = ko/ke prashnako uttar. <span lang="ja">を o</span> = karma (-lai). <span lang="ja">に ni</span> = jaane thaun / samaya. <span lang="ja">で de</span> = kaam hune thaun (-ma) athawa sadhan (-le). School JANCHHU (ni) vs school MA padhchhu (de) — yati euta farak samjhanuhos.</p><p><strong>3. Padhai yojana:</strong> Pahile kana (46 hiragana + 46 katakana) — awaz sanga sunnuhos. Pachhi particle harulai Nepali postposition sanga milaunuhos. Dainik 10 shabda flashcards ma, writing practice ma kana trace garnuhos, antyama grammar path haru kram ma padhera phrases charko bolnuhos. Dainik alikati, lagatar — yati nai rahasya ho.</p>'}
+};
+function notesFragment(){
+  var lang=LANG(),e=langEntry(lang),intro=NOTES_INTRO[lang]||NOTES_INTRO.ta;
+  var langName=e?e.name:"Tamil";
+  var h='<section class="notes-intro"><h2 class="subhead" style="margin-top:0">'+esc(intro.title)+'</h2>'+intro.html+'</section>';
+  h+='<section class="notes-sec" id="notes-kana"><h2 class="subhead">Kana</h2><div class="table-wrap" style="padding:0"><table class="notes-table"><thead><tr><th>Hiragana</th><th>Katakana</th><th>Romaji</th><th>'+esc(langName)+' note</th></tr></thead><tbody>'+
+    D.kana.map(function(k){return '<tr><td class="jp" lang="ja">'+esc(k[0])+'</td><td class="jp" lang="ja">'+esc(k[1])+'</td><td class="ro">'+esc(k[2])+'</td><td>'+esc(kanaHint(k))+'</td></tr>';}).join("")+
+    '</tbody></table></div></section>';
+  h+='<section class="notes-sec" id="notes-particles"><h2 class="subhead">Particles</h2><div class="table-wrap" style="padding:0"><table class="notes-table"><thead><tr><th>Particle</th><th>Romaji</th><th>In '+esc(langName)+'</th><th>Example</th></tr></thead><tbody>'+
+    D.particles.map(function(p){
+      var cmp=String(L2(p.tamil,p.hindi,p.malayalam,p.nepali)).split(".")[0]+".";
+      var ex=p.examples[0];
+      return '<tr><td class="jp" lang="ja">'+esc(p.jp)+'</td><td class="ro">'+esc(p.ro)+'</td><td>'+esc(cmp)+'</td><td><span class="jp" lang="ja">'+esc(ex.jp)+'</span><div class="ro">'+esc(ex.ro)+'</div><div>'+esc(glossOf(ex))+'</div></td></tr>';
+    }).join("")+
+    '</tbody></table></div></section>';
+  h+='<section class="notes-sec" id="notes-kanji"><h2 class="subhead">Kanji</h2><div class="table-wrap" style="padding:0"><table class="notes-table"><thead><tr><th>Kanji</th><th>Meaning ('+esc(langName)+')</th><th>Reading</th><th>Example</th></tr></thead><tbody>'+
+    D.kanji.map(function(k){return '<tr><td class="jp" lang="ja">'+esc(k.ch)+'</td><td>'+esc(glossOf(k))+'</td><td>'+esc(k.reading)+'</td><td><span class="jp" lang="ja">'+esc(k.exJp)+'</span> <span class="ro">'+esc(k.exRo)+'</span> — '+esc(exampleTamilGloss(k))+'</td></tr>';}).join("")+
+    '</tbody></table></div></section>';
+  h+='<section class="notes-sec" id="notes-words"><h2 class="subhead">Words</h2>'+
+    themes().slice(1).map(function(t){
+      var rows=D.vocab.filter(function(v){return v.theme===t;}).map(function(v){return '<tr><td class="jp" lang="ja">'+esc(v.jp)+'</td><td class="ro">'+esc(v.ro)+'</td><td>'+esc(glossOf(v))+'</td></tr>';}).join("");
+      return '<h3 style="margin:1.2rem 0 .5rem">'+esc(themeLabel(t))+'</h3><div class="table-wrap" style="padding:0"><table class="notes-table"><thead><tr><th>Japanese</th><th>Romaji</th><th>'+esc(langName)+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    }).join("")+'</section>';
+  h+='<section class="notes-sec" id="notes-grammar"><h2 class="subhead">Grammar</h2>'+
+    D.grammar.map(function(g,i){
+      return '<article style="margin:1.4rem 0"><h3>'+(i+1)+'. '+esc(L2(g.title,g.titleHi,g.titleMl,g.titleNe))+'</h3>'+
+      '<p><span class="jp" lang="ja">'+esc(g.pattern)+'</span> <span class="ro">'+esc(g.patternRo)+'</span></p>'+
+      '<p>'+esc(L2(g.tanglish,g.hinglish,g.manglish,g.nepglish))+'</p>'+
+      g.examples.map(function(ex){return '<div><span class="jp" lang="ja">'+esc(ex.jp)+'</span> <span class="ro">'+esc(ex.ro)+'</span> — '+esc(glossOf(ex))+'</div>';}).join("")+
+      '<p style="margin-top:.4rem"><strong>Watch out:</strong> '+esc(L2(g.mistake,g.mistakeHi,g.mistakeMl,g.mistakeNe))+'</p></article>';
+    }).join("")+'</section>';
+  h+='<section class="notes-sec" id="notes-phrases"><h2 class="subhead">Phrases</h2>'+
+    D.phrases.map(function(s){
+      return '<h3 style="margin:1.4rem 0 .5rem">'+esc(s.title)+'</h3><div class="table-wrap" style="padding:0"><table class="notes-table"><thead><tr><th>A/B</th><th>Japanese</th><th>Romaji</th><th>'+esc(langName)+'</th></tr></thead><tbody>'+
+      s.lines.map(function(l){return '<tr><td>'+esc(l.who)+'</td><td class="jp" lang="ja">'+esc(l.jp)+'</td><td class="ro">'+esc(l.ro)+'</td><td>'+esc(glossOf(l))+'</td></tr>';}).join("")+
+      '</tbody></table></div>';
+    }).join("")+'</section>';
+  return h;
+}
+function renderNotes(){
+  var body=$("#notesBody");if(!body)return;
+  body.innerHTML=notesFragment();
+  var btn=$("#notesDownloadBtn"),e=langEntry(LANG());
+  if(btn)btn.textContent="Download notes ("+(e?e.name:"")+")";
+}
+function downloadNotes(){
+  var e=langEntry(LANG());
+  var css="body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#17202b;margin:24px;line-height:1.55;max-width:920px}h1{font-size:2rem}h2.subhead{font-size:1.5rem;margin:2rem 0 .8rem;border-bottom:2px solid #e6ddcb;padding-bottom:.3rem}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{border:1px solid #d8cbb0;padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:#f3eee3}.jp{font-family:'Noto Sans JP','Yu Gothic',sans-serif;font-weight:700}.ro{color:#2e4c96;font-weight:800}.notes-intro{border:2px solid #e6ddcb;border-radius:16px;padding:1rem 1.2rem;margin-bottom:2rem}.notes-sec{margin:2rem 0}@media print{body{margin:12px}}";
+  var doc='<!doctype html><html lang="'+LANG()+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>N5 Study Notes — '+(e?e.name:"Tamil")+'</title><style>'+css+'</style></head><body><h1>N5 Study Notes'+(e?' — '+esc(e.name):'')+'</h1>'+notesFragment()+'</body></html>';
+  var blob=new Blob([doc],{type:"text/html;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="n5-notes-"+LANG()+".html";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){try{URL.revokeObjectURL(a.href);}catch(err){}},1500);
+  var TOASTS={ta:"Notes download aayiduchu — offline padikkalam!",hi:"Notes download ho gaye — offline padho!",ml:"Notes download aayi — offline padikkuka!",ne:"Notes download bhayo — offline padhnuhos!"};
+  toast(TOASTS[LANG()]||TOASTS.ta);
+}
+
 /* ---------- ezhuthu payirchi / writing practice ----------
    Trace the faint guide glyph on canvas. Scoring = share of the glyph's
    ink pixels covered by the learner's strokes (with a small tolerance),
@@ -1183,6 +1253,7 @@ renderGrammar();
 renderPhrases(D.phrases[0].id);
 renderBuilderHome();
 renderWritingHome();
+renderNotes();
 var builderCard=document.getElementById("builderModeCard");
 if(builderCard)builderCard.addEventListener("click",function(){
   var sg=document.getElementById("sentenceGame");
@@ -1196,6 +1267,14 @@ if(writingCard)writingCard.addEventListener("click",function(e){
   if(!writing)startWriting(lastWritingMode);
 });
 $$("#quizModes button").forEach(function(b){b.addEventListener("click",function(){startQuiz(b.getAttribute("data-quiz-mode"));});});
+var notesDlBtn=$("#notesDownloadBtn");
+if(notesDlBtn)notesDlBtn.addEventListener("click",downloadNotes);
+var notesPrBtn=$("#notesPrintBtn");
+if(notesPrBtn)notesPrBtn.addEventListener("click",function(){window.print();});
+$$("[data-notes-jump]").forEach(function(b){b.addEventListener("click",function(){
+  var t=document.getElementById(b.getAttribute("data-notes-jump"));
+  if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+});});
 var langListEl=$("#langList");
 if(langListEl)langListEl.addEventListener("click",function(e){var b=e.target.closest("[data-lang-choose]");if(b&&!b.disabled)setLang(b.getAttribute("data-lang-choose"));});
 var langSearchEl=$("#langSearch");
