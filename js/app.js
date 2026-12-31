@@ -10,7 +10,7 @@ function truncate(s,n){s=String(s||"");return s.length>n?s.slice(0,n-3)+"…":s;
 
 /* XP, streak, therindha sollukkal, mudindha paadangal, quiz best — indha device-il save aagum */
 var KEY="n5tanglish-v1";
-var state={xp:0,streak:0,lastDay:null,quizBest:{},mastered:[],grammarDone:[],kanaSeen:[],kanjiSeen:[],visitedParticles:[],visitedPhrases:[]};
+var state={xp:0,streak:0,lastDay:null,lang:"ta",quizBest:{},mastered:[],grammarDone:[],kanaSeen:[],kanjiSeen:[],visitedParticles:[],visitedPhrases:[]};
 try{
   var saved=JSON.parse(localStorage.getItem(KEY)||"null");
   if(saved){
@@ -18,10 +18,214 @@ try{
     if(typeof saved.xp==="number")state.xp=saved.xp;
     if(typeof saved.streak==="number")state.streak=saved.streak;
     if(typeof saved.lastDay==="string")state.lastDay=saved.lastDay;
+    if(typeof saved.lang==="string")state.lang=saved.lang;
     if(saved.quizBest&&typeof saved.quizBest==="object")state.quizBest=saved.quizBest;
   }
 }catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+/* ---------- mozzhi / language: Tamil (Tanglish) or Hindi (Hinglish) ----------
+   The learner picks how Japanese is explained. Choice is saved on this device
+   and every section re-renders in that language. UI chrome stays in English. */
+/* Language registry — the Settings page lists exactly this. To add a language:
+   1) add an entry here with available:true,
+   2) add its gloss field (o[code]) in a patch file like js/hindi.js,
+   3) add its explanation fields and extend the L2() call sites. */
+var LANGS=[
+ {code:"ta",name:"Tamil",native:"தமிழ்",label:"Tanglish",desc:"Tamil explanations in English letters",available:true},
+ {code:"hi",name:"Hindi",native:"हिंदी",label:"Hinglish",desc:"Hindi explanations in English letters",available:true},
+ {code:"te",name:"Telugu",native:"తెలుగు",label:"Tenglish",desc:"Telugu explanations in English letters",available:false},
+ {code:"ml",name:"Malayalam",native:"മലയാളം",label:"Manglish",desc:"Malayalam explanations in English letters",available:true},
+ {code:"ne",name:"Nepali",native:"नेपाली",label:"Nepglish",desc:"Nepali explanations in English letters",available:true},
+ {code:"kn",name:"Kannada",native:"ಕನ್ನಡ",label:"Kanglish",desc:"Kannada explanations in English letters",available:false},
+ {code:"bn",name:"Bengali",native:"বাংলা",label:"Banglish",desc:"Bengali explanations in English letters",available:false},
+ {code:"mr",name:"Marathi",native:"मराठी",label:"Marathish",desc:"Marathi explanations in English letters",available:false}
+];
+function langEntry(code){for(var i=0;i<LANGS.length;i++)if(LANGS[i].code===code)return LANGS[i];return null;}
+function LANG(){var e=langEntry(state.lang);return (e&&e.available)?e.code:"ta";}
+function isHi(){return LANG()==="hi";}
+function isMl(){return LANG()==="ml";}
+function L2(ta,hi,ml,ne){var l=LANG();if(l==="ne"&&ne)return ne;if(l==="ml"&&ml)return ml;if(l==="hi"&&hi)return hi;return ta;}
+function glossOf(o){if(!o)return "";var lang=LANG();if(lang==="ta")return o.ta||"";return o[lang]||o.hi||o.ta||"";}
+var settingsQuery="";
+function kanaHint(k){var l=LANG();if(l==="ne")return k[6]||k[5]||k[4]||k[3];if(l==="ml")return k[5]||k[4]||k[3];if(l==="hi")return k[4]||k[3];return k[3];}
+function explLabel(){return isMl()?"Explanation — Manglish":isHi()?"Explanation — Hinglish":LANG()==="ne"?"Explanation — Nepglish":"Explanation — Tanglish";}
+function noteLabel(){return isMl()?"Manglish note:":isHi()?"Hinglish note:":LANG()==="ne"?"Nepglish note:":"Tanglish note:";}
+function blockGloss(b){if(!b)return "";var l=LANG();return b[l]||b.hi||b.ta||"";}
+function nativeLine(s,two){var l=LANG(),k=two?"2":"";return s[l+k]||s["hi"+k]||s["ta"+k];}
+function sentenceText(s){var l=LANG();if(l==="ta")return s.tamil;return s[l]||s.hi||s.tamil;}
+function sentenceNote(s){var l=LANG();if(l==="ta")return s.note;if(l==="ne")return s.noteNe||s.noteHi||s.note;if(l==="ml")return s.noteMl||s.noteHi||s.note;if(l==="hi")return s.noteHi||s.note;return s.note;}
+var STRINGS={
+ brandName:{ta:"N5 Tanglish",hi:"N5 Hinglish"},
+ brandSub:{ta:"Japanese for Tamilians",hi:"Japanese through Hindi"},
+ sideNote:{ta:"Tamil and Japanese use the same word order: subject, object, verb. The verb comes last.",hi:"Hindi aur Japanese dono mein word order same hai: subject, object, verb. Verb aakhir mein aata hai."},
+ topUnitSub:{ta:"through Tamil",hi:"Hindi ke dwara"},
+ heroTitle:{ta:'Learn Japanese,<br><span>through Tamil.</span>',hi:'Learn Japanese,<br><span>through Hindi.</span>'},
+ heroP:{ta:"All explanations are in Tamil written in English letters (Tanglish). Every word shows Japanese, its pronunciation in romaji, and the Tamil meaning.",hi:"Saari vyakhya Hindi mein, Roman aksharon mein (Hinglish) di gayi hai. Har shabd mein Japanese, uska romaji uchcharan, aur Hindi arth dikhega."},
+ compareLine:{ta:"Naan palli-la book-ah padikkiren. Subject, idam, object, verb — Tamil order dhaan.",hi:"Main school mein kitaab padh raha hoon. Subject, jagah, object, verb — Hindi order hi hai."},
+ kanaHeadP:{ta:"Japanese has 46 kana. Each kana is one sound. Tap a tile to see a note and hear it.",hi:"Japanese mein 46 kana hote hain. Har kana ek hi awaz hai. Kisi tile par tap karke note dekho aur awaz suno."},
+ kanaComboP:{ta:"Indha chinna kurigal sound-a maattrum. Tamil-la idhu illa. Artham maaridum.",hi:"Ye chhote nishaan awaz badal dete hain. Hindi mein ye nahi hota. Arth badal jayega."},
+ kanaPracticeP:{ta:"10 questions. A Tamil note appears after each answer.",hi:"10 sawal. Har jawab ke baad Hindi note aayega."},
+ particlesH1:{ta:"Particles — Tamil suffixes as separate words",hi:"Particles — Hindi postpositions as separate words"},
+ particlesHeadP:{ta:'Tamil-la ending-a ottividuven: <strong>palli-<u>ku</u></strong>, <strong>book-<u>ah</u></strong>, <strong>en-<u>oda</u></strong>. Japanese-layum adhe velaiyai oru chinna word noun-ku apram vekkum. Andha word dhaan particle.',hi:'Hindi mein aakhir mein chipka dete hain: <strong>school-<u>ko</u></strong>, <strong>kitaab-<u>ko</u></strong>, <strong>meri-<u>ki</u></strong>. Japanese mein bhi wahi kaam ek chhota shabd noun ke baad karta hai. Wahi shabd particle hai.'},
+ ruleP:{ta:'<strong lang="ja">がっこうに</strong> <span class="romaji-inline">gakkou ni</span> = palli-<strong>ku</strong>. <strong lang="ja">ほんを</strong> <span class="romaji-inline">hon o</span> = book-<strong>ah</strong>. Tamil suffix, Japanese separate word — avlo dhaan difference.',hi:'<strong lang="ja">がっこうに</strong> <span class="romaji-inline">gakkou ni</span> = school-<strong>ko</strong>. <strong lang="ja">ほんを</strong> <span class="romaji-inline">hon o</span> = kitaab-<strong>ko</strong>. Hindi suffix, Japanese alag shabd — bas yehi farak hai.'},
+ waSub:{ta:"Ezhuthu ha, ucharippu wa",hi:"Likha ha, bola wa"},
+ waBody:{ta:'<strong>Vilakkam:</strong> “Indha topic pathi solla poren” endru set panra kurippu. Pazhaiya / therindha information-kum idhu dhaan. Tamil-la urerveet-la subject-a vida maattom; Japanese topic-a mattum mark pannum.',hi:'<strong>Vyakhya:</strong> “Is topic ke baare mein bolne wala hoon” wala set karne wala nishaan. Purani / jaani hui jaankari ke liye yehi lagta hai. Hindi mein subject ko aksar nahi chhodte; Japanese topic ko hi mark karta hai.'},
+ waExTa:{ta:"Naan oru maanavan.",hi:"Main ek chhatra hoon."},
+ waMistake:{ta:'<strong>Watch out:</strong> <span lang="ja">は</span> = “-um” illa. Wa = topic. Mo = -um (naanum).',hi:'<strong>Watch out:</strong> <span lang="ja">は</span> = “-bhi” NAHI hai. Wa = topic. Mo = -bhi (main bhi).'},
+ gaSub:{ta:"“Yaar / edhu?” kelvi oda badhil",hi:"“Kaun / kya?” sawal ka jawab"},
+ gaBody:{ta:'<strong>Vilakkam:</strong> Pudhu information-a introduce panra subject. “Irukku” sentence-layum ga varum.',hi:'<strong>Vyakhya:</strong> Nayi jaankari ko introduce karne wala subject. “Hai” wale sentence mein bhi ga aata hai.'},
+ gaExTa:{ta:"Yaaru vandhaanga? … Tanaka dhaan vandhaaru.",hi:"Kaun aaya? … Tanaka hi aaya."},
+ gaMistake:{ta:"<strong>Remember:</strong> topic set panna wa. Yaaru/edhu endru badhil panna ga.",hi:"<strong>Remember:</strong> topic set karna ho to wa. 'Kaun/kya?' ke jawab mein ga."},
+ niCard:{ta:'<span class="decision-char" lang="ja">に ni</span><h3>Endpoint / point</h3><p>Tamil: <strong>-ku / -ukku</strong>. Neramum <strong>-ku</strong>.</p><ul><li><span lang="ja">がっこうに いきます</span> — palli-ku poren</li><li><span lang="ja">7じに おきます</span> — 7 manikku ezhundhiruppen</li><li><span lang="ja">へやに ねこが います</span> — room-la poona irukku</li></ul><p class="mini-rule">Pogum idam, kudukkum aalu, exact neram, irukkum idam.</p>',hi:'<span class="decision-char" lang="ja">に ni</span><h3>Endpoint / point</h3><p>Hindi: <strong>-ko</strong>. Samay bhi <strong>-par / -baje</strong>.</p><ul><li><span lang="ja">がっこうに いきます</span> — school ja raha hoon</li><li><span lang="ja">7じに おきます</span> — 7 baje uthta hoon</li><li><span lang="ja">へやに ねこが います</span> — kamre mein billi hai</li></ul><p class="mini-rule">Jaane ki jagah, dene wala vyakti, sahi samay, cheez ki jagah.</p>'},
+ eCard:{ta:'<span class="decision-char" lang="ja">へ e</span><h3>Direction</h3><p>Tamil: <strong>-ku / pakkam</strong>.</p><ul><li><span lang="ja">がっこうへ いきます</span> — palli pakkam poren</li><li><span lang="ja">にほんへ いきたい</span> — Japan poganum</li></ul><p class="mini-rule">“Nokki” poguradhu. Ezhuthu へ, ucharippu <strong>e</strong>.</p>',hi:'<span class="decision-char" lang="ja">へ e</span><h3>Direction</h3><p>Hindi: <strong>-ki taraf / -ko</strong>.</p><ul><li><span lang="ja">がっこうへ いきます</span> — school ki taraf ja raha hoon</li><li><span lang="ja">にほんへ いきたい</span> — Japan jaana hai</li></ul><p class="mini-rule">“Taraf” jaana. Likha へ hai, bolte <strong>e</strong> hain.</p>'},
+ deCard:{ta:'<span class="decision-char" lang="ja">で de</span><h3>Action nadakkum idam</h3><p>Tamil: <strong>-la</strong> (idam). Vazhi na <strong>-aal / vechi</strong>.</p><ul><li><span lang="ja">とうきょうで はたらきます</span> — Tokyo-la velai seiren</li><li><span lang="ja">バスで いきます</span> — bus-la poren</li></ul><p class="mini-rule">Action nadakkum idam. “Bus-la / pen-la” endru vazhiyum.</p>',hi:'<span class="decision-char" lang="ja">で de</span><h3>Action hone ki jagah</h3><p>Hindi: <strong>-mein</strong> (jagah). Sadhan ho to <strong>-se</strong>.</p><ul><li><span lang="ja">とうきょうで はたらきます</span> — Tokyo mein kaam karta hoon</li><li><span lang="ja">バスで いきます</span> — bus se ja raha hoon</li></ul><p class="mini-rule">Kaam hone ki jagah. “Bus se / pen se” wala sadhan bhi.</p>'},
+ niCallout:{ta:'<strong>Remember:</strong> <span lang="ja">に</span> = reach / point · <span lang="ja">へ</span> = nokki · <span lang="ja">で</span> = anga seiren. Tamil-la: <em>palli-<u>ku</u> poren</em> (ni/e), <em>palli-<u>la</u> padikkiren</em> (de).',hi:'<strong>Remember:</strong> <span lang="ja">に</span> = pahunch / point · <span lang="ja">へ</span> = taraf · <span lang="ja">で</span> = wahin karta hoon. Hindi mein: <em>school <u>ja</u> raha hoon</em> (ni/e), <em>school <u>mein</u> padh raha hoon</em> (de).'},
+ builderP:{ta:"Pick a scene. Japanese and Tamil use the same order: subject, place, object, verb.",hi:"Ek scene chuno. Japanese aur Hindi dono mein same order hai: subject, jagah, object, verb."},
+ thLang:{ta:"In Tamil",hi:"In Hindi"},
+ particlePracticeP:{ta:"Choose the correct particle for each blank. Notes are in Tamil.",hi:"Har khaali jagah ke liye sahi particle chuno. Notes Hindi mein hain."},
+ wordsHeadP:{ta:"Tap a card to see the answer (romaji + Tamil meaning). Marking “Mark known” removes it from your review list.",hi:"Card par tap karke jawab dekho (romaji + Hindi arth). “Mark known” dabane se card review list se hat jayega."},
+ kanjiHeadP:{ta:"N5 has about 103 kanji. Here are the core 74. Start with the kanji below and use Previous / Next to move one by one. Search, or tap any kanji in the grid, to jump to it — the Tamil meaning is under every kanji.",hi:"N5 mein lagbhag 103 kanji hote hain. Yahaan ke core 74 hain. Neeche wale kanji se shuru karo aur Previous / Next se ek-ek karke badho. Search karo, ya grid mein kisi kanji par tap karke uspar jao — har kanji ke neeche Hindi arth hai."},
+ kanjiSearchPh:{ta:"Search by meaning (Tamil or English), reading, or word…",hi:"Arth (Hindi ya English), uchcharan, ya shabd se khojo…"},
+ grammarHeadP:{ta:"Every lesson is explained in Tamil. The “Watch out” box covers common mistakes for Tamil learners.",hi:"Har lesson Hindi mein samjhaya gaya hai. “Watch out” box mein Hindi learners ki aam galtiyan hain."},
+ phrasesHeadP:{ta:"Useful sentences for real situations. Tap the speaker icon to hear each line.",hi:"Asli zindagi ke liye upyogi sentence. Har line sunne ke liye speaker icon dabao."},
+ practiceHeadP:{ta:"10 questions per round. After each answer, a Tamil note appears.",hi:"10 sawal har round mein. Har jawab ke baad Hindi note aayega."},
+ quizVocabSub:{ta:"Word → Tamil meaning",hi:"Word → Hindi meaning"},
+ quizKanjiSub:{ta:"Kanji → Tamil meaning",hi:"Kanji → Hindi meaning"},
+ settingsP:{ta:"Choose the language your Japanese lessons are explained in. Your progress stays the same whichever language you pick.",hi:"Woh bhasha chuno jismein aapke Japanese lessons samjhaye jayein. Jo bhi bhasha chuno, aapki progress wahi rahegi."},
+ settingsNote:{ta:"More languages are coming soon. When yours arrives, it will appear here.",hi:"Aur bhashayein jald aa rahi hain. Aapki bhasha aate hi yahaan dikhegi."},
+ langSearchPh:{ta:"Search languages…",hi:"Bhashayein khojo…"}
+};
+/* Malayalam (Manglish) strings for the static page text above, keyed the same way */
+var STRINGS_ML={
+ brandName:"N5 Manglish",brandSub:"Japanese Malayalam vazhiyil",
+ sideNote:"Malayalamum Japaneseum ore vaakku order aanu: subject, object, verb. Verb avasanam varum.",
+ topUnitSub:"Malayalam vazhiyil",
+ heroTitle:'Learn Japanese,<br><span>through Malayalam.</span>',
+ heroP:"Ellaa vyakhyanangalum English aksharathil Malayalam-il (Manglish) aanu. Oro vaakkum Japanese, romaji uchaaranam, Malayalam artham sahitham kaanikkum.",
+ compareLine:"Njaan schoolil pusthakathine vaayikkunnu. Subject, sthalam, object, verb — Malayalam order dhaan.",
+ kanaHeadP:"Japanese-il 46 kana und. Oro kana-um oru sound aanu. Tile thoduka, note kaanuka, kelkkuka.",
+ kanaComboP:"Ee cheriya kurikal sound-ine maattum. Malayalam-il ithu illa. Artham maaripovum.",
+ kanaPracticeP:"10 chodyangal. Oro utharathinu seshamum Malayalam note varum.",
+ particlesH1:"Particles — Malayalam suffixes separate words aayi",
+ particlesHeadP:'Malayalam-il avasanathil ottikkum: <strong>school-<u>ilekku</u></strong>, <strong>pusthakathine</strong>, <strong>ente</strong> car. Japanese-ilum ade pani oru cheriya word nouninu pinnil vekkum. Aa word dhaan particle.',
+ ruleP:'<strong lang="ja">がっこうに</strong> <span class="romaji-inline">gakkou ni</span> = school-<strong>ilekku</strong>. <strong lang="ja">ほんを</strong> <span class="romaji-inline">hon o</span> = pusthakathine. Malayalam suffix, Japanese separate word — athra dhaan vyathyasam.',
+ waSub:"Ezhuthu ha, uchaaranam wa",
+ waBody:'<strong>Vyakhya:</strong> “Ithe kurichu parayanam” ennu set cheyyunna kurippu. Pazhaya / ariyulla information-inum ithu dhaan. Malayalam-il vaakkuvum subject-ine vidaarilla; Japanese topic-ine maathram mark cheyyum.',
+ waExTa:"Njan oru vidyarthi aanu.",
+ waMistake:'<strong>Watch out:</strong> <span lang="ja">は</span> = “-um” alla. Wa = topic. Mo = -um (njanum).',
+ gaSub:"“Aar / enthu?” chodyathinde utharam",
+ gaBody:'<strong>Vyakhya:</strong> Puthiya information-ine parichayappedutunna subject. “Undu” sentence-ilum ga varum.',
+ gaExTa:"Aar vannu? … Tanaka aanu vannathu.",
+ gaMistake:"<strong>Remember:</strong> topic set cheyyan wa. Aar/enthu utharam ga.",
+ niCard:'<span class="decision-char" lang="ja">に ni</span><h3>Endpoint / point</h3><p>Malayalam: <strong>-ilekku / -inu</strong>. Neravum <strong>-inu</strong>.</p><ul><li><span lang="ja">がっこうに いきます</span> — schoolilekku pokunnu</li><li><span lang="ja">7じに おきます</span> — 7 manikku ezhunnirikkunnu</li><li><span lang="ja">へやに ねこが います</span> — muriyil pooccha undu</li></ul><p class="mini-rule">Pokunna sthalam, kodukkunna aalu, kikkitu neram, ullaa sthalam.</p>',
+ eCard:'<span class="decision-char" lang="ja">へ e</span><h3>Direction</h3><p>Malayalam: <strong>-ilekku</strong>.</p><ul><li><span lang="ja">がっこうへ いきます</span> — schoolilekku pokunnu</li><li><span lang="ja">にほんへ いきたい</span> — Japanilekku pokanam</li></ul><p class="mini-rule">“Nookki” pokunna. Ezhuthu へ, uchaaranam <strong>e</strong>.</p>',
+ deCard:'<span class="decision-char" lang="ja">で de</span><h3>Kriya nadakkunna sthalam</h3><p>Malayalam: <strong>-il</strong> (sthalam). Vazhi aayal <strong>-kondu</strong>.</p><ul><li><span lang="ja">とうきょうで はたらきます</span> — Tokyo-yil pani cheyyunnu</li><li><span lang="ja">バスで いきます</span> — bus-il pokunnu</li></ul><p class="mini-rule">Kriya nadakkunna sthalam. “Bus-il / pen-il” enna vazhiyum.</p>',
+ niCallout:'<strong>Remember:</strong> <span lang="ja">に</span> = ethuka / point · <span lang="ja">へ</span> = nookki · <span lang="ja">で</span> = angane cheyyunnu. Malayalam-il: <em>school<u>ilekku</u> pokunnu</em> (ni/e), <em>school<u>il</u> padikkunnu</em> (de).',
+ builderP:"Oru scene thiranjedukkuka. Japanese-um Malayalam-um ore order aanu: subject, sthalam, object, verb.",
+ thLang:"In Malayalam",
+ particlePracticeP:"Oro blank-inum sariyaya particle thiranjedukkuka. Notes Malayalam-il aanu.",
+ wordsHeadP:"Utharam kaanan card thoduka (romaji + Malayalam artham). “Mark known” ennu mark cheythal review list-il ninnu maarum.",
+ kanjiHeadP:"N5-il lagbhagam 103 kanji und. Ivide core 74 aanu. Kezhile kanjiyil ninnu thudangi Previous / Next upayogichu oronnayi munneruka. Search cheyyuka, illa grid-il ethum kanjiyum thodi jump cheyyuka — oro kanjiyudeyum keezhe Malayalam artham und.",
+ kanjiSearchPh:"Artham (Malayalam illa English), uchaaranam, illa vaakku upayogichu theduka…",
+ grammarHeadP:"Oro lesson-um Malayalam-il vyakhya cheythirikkunnu. “Watch out” box Malayalam learnersinte podhu thettukale kurichu parayunnu.",
+ phrasesHeadP:"Yathartha jeevithathinu upayogikkuna vaakukal. Oro line-um kelkkaan speaker icon thoduka.",
+ practiceHeadP:"Oro round-ilum 10 chodyangal. Oro utharathinu sesham Malayalam note varum.",
+ quizVocabSub:"Word → Malayalam meaning",quizKanjiSub:"Kanji → Malayalam meaning",
+ settingsP:"Japanese lessons ethu bhashayil vyakhya cheyyanam ennu thiranjedukkuka. Ethu bhasha thiranjedutalum progress maarailla.",
+ settingsNote:"Innum bhashakal varunnundu. Neengalude bhasha varumbol ivide kaanam.",
+ langSearchPh:"Bhashakal theduka…"
+};
+Object.keys(STRINGS_ML).forEach(function(k){if(STRINGS[k])STRINGS[k].ml=STRINGS_ML[k];});
+/* Nepali (Nepglish) strings for the static page text above, keyed the same way */
+var STRINGS_NE={
+ brandName:"N5 Nepglish",brandSub:"Japanese Nepali dwara",
+ sideNote:"Nepali ra Japanese duwai ma shabd kram eutai ho: karta, karma, kriya. Kriya antya ma aauchha.",
+ topUnitSub:"Nepali dwara",
+ heroTitle:'Learn Japanese,<br><span>through Nepali.</span>',
+ heroP:"Sabai vyakhya Nepali ma, Angrezi aksharma (Nepglish) chha. Har shabda ma Japanese, usko romaji uchcharan, ra Nepali artha dekhinchha.",
+ compareLine:"Ma school ma kitab padhchhu. Karta, thaun, karma, kriya — Nepali kram nai ho.",
+ kanaHeadP:"Japanese ma 46 kana chhan. Har kana euta awaz ho. Tile ma thichera note hera ra sunera bujha.",
+ kanaComboP:"Yee sanah chinha haru le awaz badalchha. Nepali ma yo chhaina. Artha badlinchha.",
+ kanaPracticeP:"10 prashna. Har uttar pachhi Nepali note aauchha.",
+ particlesH1:"Particles — Nepali postposition haru chhuttai shabda ma",
+ particlesHeadP:'Nepali ma antya ma jodchhaun: <strong>school-<u>ma</u></strong>, <strong>kitab-<u>lai</u></strong>, <strong>mero</strong> kitab. Japanese ma pani tyahi kaam sano shabda noun pachhi baschha. Tyo shabda nai particle ho.',
+ ruleP:'<strong lang="ja">がっこうに</strong> <span class="romaji-inline">gakkou ni</span> = school-<strong>ma</strong>. <strong lang="ja">ほんを</strong> <span class="romaji-inline">hon o</span> = kitab-<strong>lai</strong>. Nepali pratyaya, Japanese chhuttai shabda — yati nai farak ho.',
+ waSub:"Lekhai ha, bolai wa",
+ waBody:'<strong>Vyakhya:</strong> “Yo vishayaka bare ma bhanna lagchhu” bhanera set garne chinha. Purano/giyeko jankari ko lagi yo nai ho. Nepali ma karta chhoddainaun; Japanese le vishaya matra chinha lagauchha.',
+ waExTa:"Ma euta vidyarthi hun.",
+ waMistake:'<strong>Watch out:</strong> <span lang="ja">は</span> = “-pani” hoina. Wa = vishaya. Mo = -pani (malai pani).',
+ gaSub:"“Ko / ke?” prashnako uttar",
+ gaBody:'<strong>Vyakhya:</strong> Naya jankari lyaune karta. “Chha” vakya ma pani ga aauchha.',
+ gaExTa:"Ko aayo? … Tanaka nai aayo.",
+ gaMistake:"<strong>Remember:</strong> vishaya set garna wa. Ko/ke ko uttar ma ga.",
+ niCard:'<span class="decision-char" lang="ja">に ni</span><h3>Endpoint / point</h3><p>Nepali: <strong>-ma / -lai</strong>. Samaya pani <strong>-ma</strong>.</p><ul><li><span lang="ja">がっこうに いきます</span> — school janchhu</li><li><span lang="ja">7じに おきます</span> — 7 baje uthchhu</li><li><span lang="ja">へやに ねこが います</span> — kotha ma biralo chha</li></ul><p class="mini-rule">Jaane thaun, dine manche, sahi samaya, chij raheko thaun.</p>',
+ eCard:'<span class="decision-char" lang="ja">へ e</span><h3>Direction</h3><p>Nepali: <strong>-tira</strong>.</p><ul><li><span lang="ja">がっこうへ いきます</span> — school tira janchhu</li><li><span lang="ja">にほんへ いきたい</span> — Japan jana chahanchhu</li></ul><p class="mini-rule">“Tira” janchha. Lekhai へ, bolai <strong>e</strong>.</p>',
+ deCard:'<span class="decision-char" lang="ja">で de</span><h3>Kaam hune thaun</h3><p>Nepali: <strong>-ma</strong> (thaun). Sadhan bhaye <strong>-le / -bata</strong>.</p><ul><li><span lang="ja">とうきょうで はたらきます</span> — Tokyo ma kaam garchhu</li><li><span lang="ja">バスで いきます</span> — bus ma janchhu</li></ul><p class="mini-rule">Kaam hune thaun. “Bus ma / kalam le” bhane sadhan pani.</p>',
+ niCallout:'<strong>Remember:</strong> <span lang="ja">に</span> = pugne thaun / point · <span lang="ja">へ</span> = tira · <span lang="ja">で</span> = tyahi garchhu. Nepali ma: <em>school <u>tira</u> janchhu</em> (ni/e), <em>school <u>ma</u> padhchhu</em> (de).',
+ builderP:"Euta drishya channuhos. Japanese ra Nepali duwai ma kram eutai ho: karta, thaun, karma, kriya.",
+ thLang:"In Nepali",
+ particlePracticeP:"Har khali thaunko lagi sahi particle channuhos. Note haru Nepali ma chhan.",
+ wordsHeadP:"Card ma thichera uttar hernuhos (romaji + Nepali artha). “Mark known” le card review suchi bata hatauchha.",
+ kanjiHeadP:"N5 ma lagbhag 103 kanji chhan. Yaha core 74 chhan. Tala ko kanji bata suru garnuhos ra Previous / Next le ek-ek gardai agadi badhnuhos. Khojnuhos, athawa grid ma kunai kanji thichera tyahan januhos — har kanji muni Nepali artha chha.",
+ kanjiSearchPh:"Artha (Nepali ya English), uchcharan, athawa shabda khojnu…",
+ grammarHeadP:"Har path Nepali ma samjhaieko chha. “Watch out” box ma Nepali sikneko sajha galti haru chhan.",
+ phrasesHeadP:"Asli jindagi ka lagi upyogi vakya haru. Har line sunna speaker icon thichnu.hos.",
+ practiceHeadP:"Har round ma 10 prashna. Har uttar pachhi Nepali note aauchha.",
+ quizVocabSub:"Word → Nepali meaning",quizKanjiSub:"Kanji → Nepali meaning",
+ settingsP:"Tapainka Japanese path haru kun bhasha ma samjhaunuhos bhanera channuhos. Jun bhasha chhannubhaye pani progress ustai rahancha.",
+ settingsNote:"Arulai bhasha haru aaudai chhan. Tapainko bhasha aayepachi yahi dekhincha.",
+ langSearchPh:"Bhasha khojnu…"
+};
+Object.keys(STRINGS_NE).forEach(function(k){if(STRINGS[k])STRINGS[k].ne=STRINGS_NE[k];});
+function applyStaticStrings(){
+  var lang=LANG();
+  $$("[data-i18n]").forEach(function(el){
+    var entry=STRINGS[el.getAttribute("data-i18n")];
+    if(entry){var v=entry[lang]||entry.hi||entry.ta;if(v!=null)el.innerHTML=v;}
+  });
+  $$("[data-i18n-ph]").forEach(function(el){
+    var entry=STRINGS[el.getAttribute("data-i18n-ph")];
+    if(entry){var v2=entry[lang]||entry.hi||entry.ta;if(v2!=null)el.setAttribute("placeholder",v2);}
+  });
+}
+function syncLangUI(){
+  var TITLES={ta:"N5 Tanglish — Japanese kattrukol",hi:"N5 Hinglish — Japanese Hindi mein",ml:"N5 Manglish — Japanese Malayalam vazhiyil",ne:"N5 Nepglish — Japanese Nepali ma"};
+  document.title=TITLES[LANG()]||TITLES.ta;
+  renderSettings();
+}
+function renderSettings(){
+  var box=$("#langList");if(!box)return;
+  var q=(settingsQuery||"").trim().toLowerCase();
+  var cur=LANG();
+  var rows=LANGS.filter(function(l){
+    if(!q)return true;
+    return (l.name+" "+l.native+" "+l.label+" "+l.code).toLowerCase().indexOf(q)>=0;
+  });
+  box.innerHTML=rows.length?rows.map(function(l){
+    var active=l.code===cur;
+    return '<button type="button" class="lang-row'+(active?" active":"")+'" data-lang-choose="'+esc(l.code)+'"'+(l.available?"":" disabled")+'>'+
+      '<span class="lang-row-native">'+esc(l.native)+'</span>'+
+      '<span class="lang-row-main"><strong>'+esc(l.name)+' · '+esc(l.label)+'</strong><small>'+esc(l.desc)+'</small></span>'+
+      (active?'<span class="lang-current">Current</span>':(l.available?'':'<span class="lang-soon">Coming soon</span>'))+
+      '</button>';
+  }).join(""):'<p class="muted" style="font-weight:700">No language matches your search.</p>';
+  var line=$("#currentLangLine"),e=langEntry(cur);
+  if(line&&e)line.innerHTML="Currently: <strong>"+esc(e.name)+" ("+esc(e.label)+")</strong>";
+}
+function setLang(lang,quiet){
+  var le=langEntry(lang);state.lang=(le&&le.available)?le.code:"ta";save();
+  applyStaticStrings();syncLangUI();
+  renderBadges();renderToday();renderKana();
+  renderParticleChips();selectParticle(currentParticleId||"wa",false,false);
+  renderParticleTable();renderBuilder();
+  renderThemes();renderCard();renderVocabList();
+  renderKanji();renderGrammar();
+  renderPhrases(currentPhrase||(D.phrases[0]&&D.phrases[0].id));
+  quiz=null;var qb=$("#quizBox");if(qb)qb.innerHTML="";renderQuizModesActive("");
+  builderGame=null;renderBuilderHome();
+  if(!quiet){var TOASTS={ta:"Ippo Tamil (Tanglish) vazhiyil padichitu irukkeenga!",hi:"Ab Hindi (Hinglish) mein seekh rahe ho — badhai ho!",ml:"Ippo Malayalam (Manglish) vazhiyil padichukondirikkukayanu!",ne:"Ab tapai Nepali (Nepglish) ma sikdairahanu bhayeko cha — badhai chha!"};toast(TOASTS[LANG()]||TOASTS.ta);}
+}
 var toastTimer=null;
 function toast(msg){var t=$("#toast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},2200);}
 function renderBadges(){
@@ -88,7 +292,7 @@ function speak(text){
 if("speechSynthesis" in window){window.speechSynthesis.getVoices();}
 
 /* ---------- vazhi (navigation) ---------- */
-var VIEWS=["today","kana","particles","words","kanji","grammar","phrases","practice"];
+var VIEWS=["today","kana","particles","words","kanji","grammar","phrases","practice","settings"];
 function showView(name){
   if(VIEWS.indexOf(name)<0)name="today";
   $$(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+name);});
@@ -115,10 +319,10 @@ function stat(num,label,sub){return '<div class="stat"><div class="num">'+esc(St
 function renderToday(){
   var mods=[
     {view:"kana",icon:"あ",title:"Kana sounds",sub:"46 hiragana + 46 katakana",pct:pctOf(state.kanaSeen,92)},
-    {view:"particles",icon:"は",title:"Particles — Tamil vs Japanese",sub:D.particles.length+" particles, compared with Tamil suffixes",pct:pctOf(state.visitedParticles,D.particles.length)},
+    {view:"particles",icon:"は",title:L2("Particles — Tamil vs Japanese","Particles — Hindi vs Japanese","Particles — Malayalam vs Japanese","Particles — Nepali vs Japanese"),sub:D.particles.length+L2(" particles, compared with Tamil suffixes"," particles, compared with Hindi postpositions"," particles, compared with Malayalam suffixes"," particles, compared with Nepali suffixes"),pct:pctOf(state.visitedParticles,D.particles.length)},
     {view:"words",icon:"語",title:"Words & flashcards",sub:D.vocab.length+" core N5 words",pct:pctOf(state.mastered,D.vocab.length)},
-    {view:"kanji",icon:"日",title:"Kanji",sub:D.kanji.length+" core kanji with Tamil meanings",pct:pctOf(state.kanjiSeen,D.kanji.length)},
-    {view:"grammar",icon:"文",title:"Grammar lessons",sub:D.grammar.length+" lessons explained in Tamil",pct:pctOf(state.grammarDone,D.grammar.length)},
+    {view:"kanji",icon:"日",title:"Kanji",sub:D.kanji.length+L2(" core kanji with Tamil meanings"," core kanji with Hindi meanings"," core kanji with Malayalam meanings"," core kanji with Nepali meanings"),pct:pctOf(state.kanjiSeen,D.kanji.length)},
+    {view:"grammar",icon:"文",title:"Grammar lessons",sub:D.grammar.length+L2(" lessons explained in Tamil"," lessons explained in Hindi"," lessons explained in Malayalam"," lessons explained in Nepali"),pct:pctOf(state.grammarDone,D.grammar.length)},
     {view:"practice",icon:"問",title:"Practice quiz",sub:"Kana, particles, words, kanji",pct:bestQuizPct()}
   ];
   var avg=Math.round(mods.reduce(function(a,m){return a+m.pct;},0)/mods.length);
@@ -158,10 +362,10 @@ function renderSpotlight(){
   box.innerHTML='<div style="display:flex;gap:1.1rem;align-items:flex-start;flex-wrap:wrap">'+
     '<div class="spotlight-char" lang="ja">'+esc(p.jp)+'</div>'+
     '<div style="flex:1;min-width:200px"><div class="spotlight-say">'+esc(p.ro)+'</div>'+
-    '<p class="muted" style="margin:.2rem 0">'+truncate(p.tanglish,170)+'</p>'+
+    '<p class="muted" style="margin:.2rem 0">'+truncate(L2(p.tanglish,p.hinglish,p.manglish,p.nepglish),170)+'</p>'+
     '<p class="example-jp" style="font-size:1.05rem" lang="ja">'+esc(p.examples[0].jp)+'</p>'+
     '<p class="romaji" style="font-size:.92rem">'+esc(p.examples[0].ro)+'</p>'+
-    '<p style="margin:.2rem 0">'+esc(p.examples[0].ta)+'</p>'+
+    '<p style="margin:.2rem 0">'+esc(glossOf(p.examples[0]))+'</p>'+
     '<div style="display:flex;gap:.5rem;margin-top:.7rem;flex-wrap:wrap">'+
     '<button class="btn btn-speak" data-speak="'+esc(p.examples[0].jp)+'"><svg><use href="#i-sound"/></svg> Listen</button>'+
     '<button class="btn btn-vermilion" data-spotlight-go="'+esc(p.id)+'">Learn this particle <svg><use href="#i-arrow"/></svg></button></div></div></div>';
@@ -183,7 +387,7 @@ function renderKana(){
   });
   $$(".kana-tile",grid).forEach(function(t){t.addEventListener("click",function(){showKanaDetail(parseInt(t.getAttribute("data-kana"),10));});});
   var combo=$("#kanaCombo");
-  if(combo)combo.innerHTML=D.combos.map(function(c){return '<div class="combo"><span lang="ja">'+esc(c.jp)+'</span> · '+esc(c.ro)+'<div class="muted" style="font-size:.85rem;font-weight:600">'+esc(c.note)+'</div></div>';}).join("");
+  if(combo)combo.innerHTML=D.combos.map(function(c){return '<div class="combo"><span lang="ja">'+esc(c.jp)+'</span> · '+esc(c.ro)+'<div class="muted" style="font-size:.85rem;font-weight:600">'+esc(L2(c.note,c.hiNote,c.mlNote,c.neNote))+'</div></div>';}).join("");
   showKanaDetail(currentKanaIndex,true);
 }
 function updateKanaTileState(){
@@ -203,7 +407,7 @@ function showKanaDetail(i,silent){
   var box=$("#kanaDetail");if(!box)return;
   box.innerHTML='<div class="big" lang="ja">'+esc(kanaChar(k))+'</div>'+
     '<div style="flex:1;min-width:220px"><h2 style="color:#fff">'+esc(k[2])+' '+(kanaScript==="hira"?"— hiragana ":"— katakana ")+'<span lang="ja" style="font-weight:700">'+esc(kanaScript==="hira"?k[1]:k[0])+'</span></h2>'+
-    '<p><strong style="color:var(--gold)">Tanglish note:</strong> '+esc(k[3])+'</p>'+
+    '<p><strong style="color:var(--gold)">'+noteLabel()+'</strong> '+esc(kanaHint(k))+'</p>'+
     '<p>Other script: <span lang="ja" style="font-weight:800;color:#fff">'+esc(kanaScript==="hira"?k[1]:k[0])+'</span> — same sound "'+esc(k[2])+'".</p></div>'+
     '<button class="btn" data-speak="'+esc(kanaChar(k))+'"><svg><use href="#i-sound"/></svg> Listen</button>';
 }
@@ -230,14 +434,14 @@ function selectParticle(id,scroll,mark){
     '<button class="icon-btn" data-speak="'+esc(p.examples[0].jp)+'" aria-label="Listen" style="width:52px;height:52px"><svg><use href="#i-sound"/></svg></button>'+
   '</div>'+
   '<div class="pd-grid">'+
-    '<div class="pd-box tanglish"><h3>Explanation — Tanglish</h3><p>'+esc(p.tanglish)+'</p></div>'+
-    '<div class="pd-box tamil"><h3>In Tamil</h3><p>'+esc(p.tamil)+'</p></div>'+
-    '<div class="pd-box mistake"><h3>Watch out</h3><p>'+esc(p.mistake)+'</p></div>'+
+    '<div class="pd-box tanglish"><h3>'+explLabel()+'</h3><p>'+esc(L2(p.tanglish,p.hinglish,p.manglish,p.nepglish))+'</p></div>'+
+    '<div class="pd-box tamil"><h3>'+L2("In Tamil","In Hindi","In Malayalam","In Nepali")+'</h3><p>'+esc(L2(p.tamil,p.hindi,p.malayalam,p.nepali))+'</p></div>'+
+    '<div class="pd-box mistake"><h3>Watch out</h3><p>'+esc(L2(p.mistake,p.mistakeHi,p.mistakeMl,p.mistakeNe))+'</p></div>'+
   '</div>'+
   '<div class="pd-examples"><h3>Examples</h3>'+
     p.examples.map(function(ex){
       return '<div class="pd-example"><div><div class="ex-jp" lang="ja">'+esc(ex.jp)+'</div><div class="romaji" style="font-size:.95rem">'+esc(ex.ro)+'</div>'+
-      '<div>'+esc(ex.ta)+'</div></div>'+
+      '<div>'+esc(glossOf(ex))+'</div></div>'+
       '<div class="ex-side"><button class="icon-btn" data-speak="'+esc(ex.jp)+'" aria-label="Listen"><svg><use href="#i-sound"/></svg></button></div></div>';
     }).join("")+
   '</div></article>';
@@ -246,8 +450,8 @@ function selectParticle(id,scroll,mark){
 function renderParticleTable(){
   var tb=$("#particleTableBody");if(!tb)return;
   tb.innerHTML=D.particles.map(function(p){
-    var tamilShort=String(p.tamil).split(".")[0]+".";
-    return '<tr data-particle-row="'+esc(p.id)+'" style="cursor:pointer" tabindex="0"><td class="t-jp" lang="ja">'+esc(p.jp)+'</td><td><strong>'+esc(p.ro)+'</strong></td><td class="t-tamil">'+esc(truncate(tamilShort,120))+'</td><td><span lang="ja" style="font-weight:700">'+esc(p.examples[0].jp)+'</span><div class="muted" style="font-size:.85rem">'+esc(p.examples[0].ro)+'</div><div style="font-size:.9rem">'+esc(p.examples[0].ta)+'</div></td></tr>';
+    var tamilShort=String(L2(p.tamil,p.hindi,p.malayalam,p.nepali)).split(".")[0]+".";
+    return '<tr data-particle-row="'+esc(p.id)+'" style="cursor:pointer" tabindex="0"><td class="t-jp" lang="ja">'+esc(p.jp)+'</td><td><strong>'+esc(p.ro)+'</strong></td><td class="t-tamil">'+esc(truncate(tamilShort,120))+'</td><td><span lang="ja" style="font-weight:700">'+esc(p.examples[0].jp)+'</span><div class="muted" style="font-size:.85rem">'+esc(p.examples[0].ro)+'</div><div style="font-size:.9rem">'+esc(glossOf(p.examples[0]))+'</div></td></tr>';
   }).join("");
   $$("[data-particle-row]",tb).forEach(function(r){
     function go(){selectParticle(r.getAttribute("data-particle-row"));$("#particleDetail").scrollIntoView({behavior:"smooth"});}
@@ -257,7 +461,7 @@ function renderParticleTable(){
 }
 function renderBuilder(){
   var row=$("#builderScenes");if(!row)return;
-  row.innerHTML=D.builders.map(function(s,i){return '<button data-builder="'+i+'" class="'+(i===0?"active":"")+'">'+esc(s.title)+'</button>';}).join("");
+  row.innerHTML=D.builders.map(function(s,i){return '<button data-builder="'+i+'" class="'+(i===0?"active":"")+'">'+esc(L2(s.title,s.hiTitle,s.mlTitle,s.neTitle))+'</button>';}).join("");
   $$("[data-builder]",row).forEach(function(b){b.addEventListener("click",function(){
     $$("[data-builder]",row).forEach(function(x){x.classList.toggle("active",x===b);});
     renderBuilderScene(parseInt(b.getAttribute("data-builder"),10));
@@ -269,19 +473,20 @@ function blocksHTML(blocks,isTamil){
     return (i>0?'<span class="b-arrow"><svg><use href="#i-arrow"/></svg></span>':'')+
     '<div class="b-block'+(b.p?" is-particle":"")+'"><small>'+esc(b.role)+'</small><div class="'+(isTamil?"":"b-jp")+'" '+(isTamil?'style="font-weight:800;font-size:1.15rem"':'lang="ja"')+'>'+esc(b.jp)+'</div>'+
     (b.ro?'<div class="romaji" style="font-size:.88rem">'+esc(b.ro)+'</div>':'')+
-    (b.ta&&!isTamil?'<div class="muted" style="font-size:.88rem">'+esc(b.ta)+'</div>':'')+'</div>';
+    (b&&!isTamil?'<div class="muted" style="font-size:.88rem">'+esc(blockGloss(b))+'</div>':'')+'</div>';
   }).join("")+'</div>';
 }
 function renderBuilderScene(i){
   var s=D.builders[i];var out=$("#builderOutput");if(!s||!out)return;
-  var html='<div class="panel" style="margin-bottom:1rem"><div class="panel-head"><h3>'+esc(s.title)+'</h3><span class="pill" style="font-size:.8rem">'+esc(s.focus)+'</span></div>'+
+  var native=L2("Tamil","Hindi","Malayalam","Nepali");
+  var html='<div class="panel" style="margin-bottom:1rem"><div class="panel-head"><h3>'+esc(L2(s.title,s.hiTitle,s.mlTitle,s.neTitle))+'</h3><span class="pill" style="font-size:.8rem">'+esc(L2(s.focus,s.hiFocus,s.mlFocus,s.neFocus))+'</span></div>'+
     '<h4 style="margin:.4rem 0 0;color:var(--verm)">Japanese</h4>'+blocksHTML(s.jp,false)+
-    '<h4 style="margin:1rem 0 0;color:var(--indigo)">Tamil — same order</h4>'+blocksHTML(s.ta,true)+
-    (s.note?'<p class="callout" style="margin-top:1rem">'+esc(s.note)+'</p>':'')+'</div>';
+    '<h4 style="margin:1rem 0 0;color:var(--indigo)">'+native+' — same order</h4>'+blocksHTML(nativeLine(s,false),true)+
+    (L2(s.note,s.hiNote,s.mlNote,s.neNote)?'<p class="callout" style="margin-top:1rem">'+esc(L2(s.note,s.hiNote,s.mlNote,s.neNote))+'</p>':'')+'</div>';
   if(s.jp2){
     html+='<div class="panel"><div class="panel-head"><h3>De version</h3></div>'+
       '<h4 style="margin:.4rem 0 0;color:var(--verm)">Japanese</h4>'+blocksHTML(s.jp2,false)+
-      '<h4 style="margin:1rem 0 0;color:var(--indigo)">Tamil</h4>'+blocksHTML(s.ta2,true)+'</div>';
+      '<h4 style="margin:1rem 0 0;color:var(--indigo)">'+native+'</h4>'+blocksHTML(nativeLine(s,true),true)+'</div>';
   }
   out.innerHTML=html;
 }
@@ -295,7 +500,7 @@ function filteredVocab(){return fcTheme==="All"?D.vocab.slice():D.vocab.filter(f
 function renderThemes(){
   var box=$("#themeChips");if(!box)return;
   box.innerHTML=themes().map(function(t){
-    var label=t==="All"?"Ellam":themeLabel(t);
+    var label=t==="All"?L2("Ellam","Sabhi","Ellavum","Sabai"):themeLabel(t);
     return '<button data-theme="'+esc(t)+'" class="'+(t===fcTheme?"active":"")+'">'+esc(label)+'</button>';
   }).join("");
   $$("[data-theme]",box).forEach(function(b){b.addEventListener("click",function(){fcTheme=b.getAttribute("data-theme");fcIndex=0;fcFlipped=false;renderThemes();renderCard();renderVocabList();});});
@@ -308,7 +513,7 @@ function renderCard(){
   $("#fcTheme").textContent=themeLabel(v.theme);
   $("#fcFrontJp").textContent=v.jp;
   $("#fcRomaji").textContent=v.ro;
-  $("#fcTa").textContent=v.ta;
+  $("#fcTa").textContent=glossOf(v);
   var known=(state.mastered||[]).indexOf(v.id)>=0;
   $("#fcKnown span").textContent=known?"Known — tap to undo":"Mark known";
   var knownInTheme=fcList.filter(function(x){return (state.mastered||[]).indexOf(x.id)>=0;}).length;
@@ -319,7 +524,7 @@ function renderVocabList(){
   var list=filteredVocab();
   box.innerHTML=list.map(function(v,i){
     var known=(state.mastered||[]).indexOf(v.id)>=0;
-    return '<button class="vocab-item'+(known?" known":"")+'" data-vocab-index="'+i+'"><span><span class="v-jp" lang="ja">'+esc(v.jp)+'</span><span class="v-sub">'+esc(v.ro)+'</span></span><span class="v-ta">'+esc(v.ta)+'</span></button>';
+    return '<button class="vocab-item'+(known?" known":"")+'" data-vocab-index="'+i+'"><span><span class="v-jp" lang="ja">'+esc(v.jp)+'</span><span class="v-sub">'+esc(v.ro)+'</span></span><span class="v-ta">'+esc(glossOf(v))+'</span></button>';
   }).join("");
   $$("[data-vocab-index]",box).forEach(function(b){b.addEventListener("click",function(){
     fcIndex=parseInt(b.getAttribute("data-vocab-index"),10);fcFlipped=false;renderCard();
@@ -365,7 +570,7 @@ function filteredKanji(){
   var q=kanjiQuery.trim().toLowerCase();
   return D.kanji.filter(function(k){
     if(!q)return true;
-    var hay=[k.ch,k.ta,k.en,k.reading,k.exJp,k.exRo].join(" ").toLowerCase();
+    var hay=[k.ch,k.ta,k.hi||"",k.ml||"",k.ne||"",k.en,k.reading,k.exJp,k.exRo].join(" ").toLowerCase();
     return hay.indexOf(q)>=0;
   });
 }
@@ -386,7 +591,7 @@ function renderKanji(){
   }
   grid.innerHTML=list.map(function(k){
     var seen=(state.kanjiSeen||[]).indexOf(k.id)>=0;
-    return '<button class="kanji-tile'+(k.id===currentKanjiId?" active":"")+(seen?" seen":"")+'" data-kanji="'+esc(k.id)+'"><span class="k-ch" lang="ja">'+esc(k.ch)+'</span><span class="k-en">'+esc(truncate(k.ta,22))+'</span></button>';
+    return '<button class="kanji-tile'+(k.id===currentKanjiId?" active":"")+(seen?" seen":"")+'" data-kanji="'+esc(k.id)+'"><span class="k-ch" lang="ja">'+esc(k.ch)+'</span><span class="k-en">'+esc(truncate(glossOf(k),22))+'</span></button>';
   }).join("");
   $$("[data-kanji]",grid).forEach(function(b){b.addEventListener("click",function(){
     selectKanji(b.getAttribute("data-kanji"));
@@ -399,7 +604,7 @@ function renderKanji(){
 }
 var kanjiMetaCache={};
 function exampleTamilGloss(k){
-  for(var i=0;i<D.vocab.length;i++){if(D.vocab[i].jp===k.exJp)return D.vocab[i].ta;}
+  for(var i=0;i<D.vocab.length;i++){if(D.vocab[i].jp===k.exJp)return glossOf(D.vocab[i]);}
   return k.exEn;
 }
 function loadKanjiMeta(k,cb){
@@ -428,7 +633,7 @@ function selectKanji(id,silent){
   box.innerHTML='<article class="kanji-entry">'+
     '<div class="ke-head"><div class="ke-glyph" lang="ja">'+esc(k.ch)+'</div>'+
     '<div class="ke-headmain"><div class="ke-badges"><span class="ke-badge is-jlpt">JLPT N5</span><span class="ke-badge">'+esc(kanjiCat(k))+'</span><span class="ke-badge is-stroke" id="keStrokes" hidden></span></div>'+
-    '<h2>'+esc(k.ta)+'</h2><p class="ke-en">English meaning: '+esc(k.en)+'</p>'+
+    '<h2>'+esc(glossOf(k))+'</h2><p class="ke-en">English meaning: '+esc(k.en)+'</p>'+
     '<div class="detail-nav"><button class="btn btn-ghost" id="kanjiPrev" type="button">← Previous</button><button class="btn btn-ghost" id="kanjiNext" type="button">Next →</button></div></div>'+
     '<button class="icon-btn ke-listen" data-speak="'+esc(k.exJp)+'" aria-label="Listen"><svg><use href="#i-sound"/></svg></button></div>'+
     '<div class="ke-sections">'+
@@ -466,15 +671,15 @@ function renderGrammar(){
   box.innerHTML=D.grammar.map(function(g,i){
     var done=(state.grammarDone||[]).indexOf(g.id)>=0;
     return '<article class="grammar-item'+(i===0?" open":"")+'" id="gram-'+esc(g.id)+'">'+
-    '<button class="grammar-head" data-gram-head="'+i+'"><span class="g-no">'+(i+1)+'</span><span><strong>'+esc(g.title)+'</strong></span>'+
+    '<button class="grammar-head" data-gram-head="'+i+'"><span class="g-no">'+(i+1)+'</span><span><strong>'+esc(L2(g.title,g.titleHi,g.titleMl,g.titleNe))+'</strong></span>'+
     (done?'<span class="g-done"><svg><use href="#i-check"/></svg>Done</span>':'')+'</button>'+
     '<div class="grammar-body"><div class="g-pattern" lang="ja">'+esc(g.pattern)+'</div><div class="romaji" style="font-size:.95rem;margin-bottom:.8rem">'+esc(g.patternRo)+'</div>'+
-    '<div class="g-box ta"><h4>Explanation — Tanglish</h4><p>'+esc(g.tanglish)+'</p></div>'+
+    '<div class="g-box ta"><h4>'+explLabel()+'</h4><p>'+esc(L2(g.tanglish,g.hinglish,g.manglish,g.nepglish))+'</p></div>'+
     '<div class="g-examples">'+g.examples.map(function(ex){
-      return '<div class="g-ex"><div><span class="ex-jp" lang="ja">'+esc(ex.jp)+'</span><br><span class="ex-ro">'+esc(ex.ro)+'</span> — <span class="ex-ta">'+esc(ex.ta)+'</span></div>'+
+      return '<div class="g-ex"><div><span class="ex-jp" lang="ja">'+esc(ex.jp)+'</span><br><span class="ex-ro">'+esc(ex.ro)+'</span> — <span class="ex-ta">'+esc(glossOf(ex))+'</span></div>'+
       '<button class="icon-btn" style="margin-left:auto" data-speak="'+esc(ex.jp)+'" aria-label="Listen"><svg><use href="#i-sound"/></svg></button></div>';
     }).join("")+'</div>'+
-    '<div class="g-box wrong" style="margin-top:.9rem"><h4>Watch out</h4><p>'+esc(g.mistake)+'</p></div>'+
+    '<div class="g-box wrong" style="margin-top:.9rem"><h4>Watch out</h4><p>'+esc(L2(g.mistake,g.mistakeHi,g.mistakeMl,g.mistakeNe))+'</p></div>'+
     (done?'<p style="margin-top:.9rem;font-weight:800;color:var(--green)">Lesson complete.</p>'
          :'<button class="btn btn-dark" style="margin-top:.9rem" data-gram-done="'+esc(g.id)+'"><svg><use href="#i-check"/></svg> Mark lesson done (+10 XP)</button>')+
     '</div></article>';
@@ -504,7 +709,7 @@ function renderPhrases(id){
   $("#phraseBody").innerHTML='<p class="muted" style="font-weight:700;margin-bottom:.9rem">'+esc(PHRASE_LABELS[s.id]||s.title)+'</p>'+
    s.lines.map(function(l){
      return '<div class="phrase-line'+(l.who==="B"?" b":"")+'"><span class="who">'+esc(l.who)+'</span>'+
-     '<div><div class="phrase-jp" lang="ja">'+esc(l.jp)+'</div><div class="phrase-ro">'+esc(l.ro)+'</div><div class="phrase-ta">'+esc(l.ta)+'</div></div>'+
+     '<div><div class="phrase-jp" lang="ja">'+esc(l.jp)+'</div><div class="phrase-ro">'+esc(l.ro)+'</div><div class="phrase-ta">'+esc(glossOf(l))+'</div></div>'+
      '<button class="icon-btn" data-speak="'+esc(l.jp)+'" aria-label="Listen"><svg><use href="#i-sound"/></svg></button></div>';
    }).join("");
 }
@@ -515,24 +720,26 @@ var quiz=null;
 function kanaQuestions(n){
   return pick(D.kana,n).map(function(k){
     var others=pick(D.kana.filter(function(x){return x[2]!==k[2];}),3).map(function(x){return x[2];});
-    return {prompt:k[0],sub:"Indha kana oda sound enna?",speakText:k[0],choices:shuffle([k[2]].concat(others)).map(function(x){return {label:x,value:x};}),answer:k[2],explain:"<span lang=\"ja\" style=\"font-weight:800\">"+esc(k[0])+"</span> = <strong>"+esc(k[2])+"</strong> — "+esc(k[3])};
+    return {prompt:k[0],sub:L2("Indha kana oda sound enna?","Is kana ki awaz kya hai?","Ee kana yude sound enthaanu?","Yo kana ko awaz ke ho?"),speakText:k[0],choices:shuffle([k[2]].concat(others)).map(function(x){return {label:x,value:x};}),answer:k[2],explain:"<span lang=\"ja\" style=\"font-weight:800\">"+esc(k[0])+"</span> = <strong>"+esc(k[2])+"</strong> — "+esc(kanaHint(k))};
   });
 }
 function vocabQuestions(n){
   return pick(D.vocab,n).map(function(v){
-    var others=pick(D.vocab.filter(function(x){return x.ta!==v.ta;}),3).map(function(x){return x.ta;});
-    return {prompt:v.jp,sub:v.ro+" — Tamil artham enna?",speakText:v.jp,choices:shuffle([v.ta].concat(others)).map(function(x){return {label:x,value:x};}),answer:v.ta,explain:"<span lang=\"ja\" style=\"font-weight:800\">"+esc(v.jp)+"</span> ("+esc(v.ro)+") = <strong>"+esc(v.ta)+"</strong>"};
+    var gt=glossOf(v);
+    var others=pick(D.vocab.filter(function(x){return glossOf(x)!==gt;}),3).map(function(x){return glossOf(x);});
+    return {prompt:v.jp,sub:v.ro+L2(" — Tamil artham enna?"," — Hindi arth kya hai?"," — Malayalam artham enthaanu?"," — Nepali artha ke ho?"),speakText:v.jp,choices:shuffle([gt].concat(others)).map(function(x){return {label:x,value:x};}),answer:gt,explain:"<span lang=\"ja\" style=\"font-weight:800\">"+esc(v.jp)+"</span> ("+esc(v.ro)+") = <strong>"+esc(gt)+"</strong>"};
   });
 }
 function kanjiQuestions(n){
   return pick(D.kanji,n).map(function(k){
-    var others=pick(D.kanji.filter(function(x){return x.ta!==k.ta;}),3).map(function(x){return x.ta;});
-    return {prompt:k.ch,sub:"Indha kanji oda Tamil artham enna?",speakText:k.exJp,choices:shuffle([k.ta].concat(others)).map(function(x){return {label:x,value:x};}),answer:k.ta,explain:"<span lang=\"ja\" style=\"font-weight:800\">"+esc(k.ch)+"</span> = <strong>"+esc(k.ta)+"</strong>. Ucharippu: "+esc(k.reading)+". Example: <span lang=\"ja\">"+esc(k.exJp)+"</span> ("+esc(k.exRo)+")"};
+    var gt=glossOf(k);
+    var others=pick(D.kanji.filter(function(x){return glossOf(x)!==gt;}),3).map(function(x){return glossOf(x);});
+    return {prompt:k.ch,sub:L2("Indha kanji oda Tamil artham enna?","Is kanji ka Hindi arth kya hai?","Ee kanji yude Malayalam artham enthaanu?","Yo kanji ko Nepali artha ke ho?"),speakText:k.exJp,choices:shuffle([gt].concat(others)).map(function(x){return {label:x,value:x};}),answer:gt,explain:"<span lang=\"ja\" style=\"font-weight:800\">"+esc(k.ch)+"</span> = <strong>"+esc(gt)+"</strong>. "+L2("Ucharippu: ","Uchcharan: ","Uchaaranam: ","Uchchaaran: ")+esc(k.reading)+". Example: <span lang=\"ja\">"+esc(k.exJp)+"</span> ("+esc(k.exRo)+")"};
   });
 }
 function particleQuestions(n){
   return shuffle(D.particleQuiz).slice(0,Math.min(n,D.particleQuiz.length)).map(function(q){
-    return {prompt:q.q,sub:q.ro,speakText:q.q.replace(/___/g,""),choices:shuffle(q.choices).map(function(pid){var p=particleById(pid);return {label:'<span lang="ja" style="font-weight:800">'+esc(p.jp)+'</span> '+esc(p.ro),value:pid};}),answer:q.a,explain:esc(q.explain)};
+    return {prompt:q.q,sub:q.ro,speakText:q.q.replace(/___/g,""),choices:shuffle(q.choices).map(function(pid){var p=particleById(pid);return {label:'<span lang="ja" style="font-weight:800">'+esc(p.jp)+'</span> '+esc(p.ro),value:pid};}),answer:q.a,explain:esc(L2(q.explain,q.explainHi,q.explainMl,q.explainNe))};
   });
 }
 function genQuestions(mode){
@@ -613,6 +820,72 @@ var BUILDER_SENTENCES=[
 {level:"H",tamil:"Tokyo Chennai vida romba kulam.",note:"yori = vida (than). zutto = romba / innum adhigama (much).",tokens:[["とうきょうは","Tokyo wa"],["チェンナイより","Chennai yori"],["ずっと","zutto"],["さむいです","samui desu"]]},
 {level:"H",tamil:"Avan book padichadhukku apram thoonguraan.",note:"te-form + kara = apram (after doing...). yomu -> yonde -> yonde kara.",tokens:[["かれは","kare wa"],["ほんを","hon o"],["よんでから","yonde kara"],["ねます","nemasu"]]}
 ];
+/* Hindi (Hinglish) versions of the builder sentences above, aligned by index */
+var BUILDER_SENTENCES_HI=[
+{hi:"Main ek chhatra hoon.",noteHi:"wa = topic marker. Hindi mein bhi subject ko topic ki tarah set karte hain, Japanese mein wa mark karta hai."},
+{hi:"Ye ek kitaab hai.",noteHi:"kore = ye (paas wala). sore = beech wala, are = door wala."},
+{hi:"Main sushi kha raha hoon.",noteHi:"Object + o, verb aakhir mein — Hindi order bilkul jaisa."},
+{hi:"Woh school ki taraf ja raha hai.",noteHi:"e = disha (taraf). Likha he hai, bolte 'e' hain."},
+{hi:"Mujhe billi pasand hai.",noteHi:"suki (pasand) ke saath cheez par ga mark lagta hai. Hindi mein order badalta hai, Japanese mein cheez pehle aati hai."},
+{hi:"Woh ek gaadi hai.",noteHi:"are = woh (door). kore / sore / are = paas / beech / door."},
+{hi:"Main school mein kitaab padh raha hoon.",noteHi:"de = kaam hone ki jagah. Hindi mein '-mein' jaisa."},
+{hi:"Woh dost ke saath station ki taraf ja raha hai.",noteHi:"to = ke saath. Vyakti ke saath ho to to aata hai."},
+{hi:"Main bus se school ki taraf ja raha hoon.",noteHi:"de = sadhan (bus se). Hindi mein 'bus se' bolne jaisa."},
+{hi:"Main teacher ko kitaab de raha hoon.",noteHi:"ni = dene wala vyakti (-ko). Hindi mein 'teacher ko' jaisa."},
+{hi:"Main kitaab aur pen khareed raha hoon.",noteHi:"Noun list karne ke liye to = '-aur'. Do noun ke beech mein aata hai."},
+{hi:"Woh roz 7 baje uthta hai.",noteHi:"ni = sahi samay point. Hindi mein '7 baje' jaisa."},
+{hi:"Main 9 baje se 5 baje tak office mein kaam karta hoon.",noteHi:"kara...made jodi: se...tak. Hindi pattern bilkul jaisa."},
+{hi:"Main kal dost ke saath station tak chalunga.",noteHi:"made = tak (until). Noun ke baad made aata hai."},
+{hi:"Woh roz bus se school ki taraf jaata hai.",noteHi:"de (sadhan) + e (disha) dono ek sentence mein aa sakte hain."},
+{hi:"Main kal teacher se Japanese seekha tha.",noteHi:"ni = dene wala/srot. 'Sensei ni' matlab teacher se (seekha)."},
+{hi:"Tokyo Chennai se bahut thanda hai.",noteHi:"yori = se zyada (than). zutto = bahut / zyada (much)."},
+{hi:"Woh kitaab padhne ke baad sota hai.",noteHi:"te-form + kara = baad (after doing...). yomu -> yonde -> yonde kara."}
+];
+BUILDER_SENTENCES.forEach(function(s,i){var h=BUILDER_SENTENCES_HI[i];if(h){s.hi=h.hi;s.noteHi=h.noteHi;}});
+/* Malayalam (Manglish) versions of the builder sentences, aligned by index */
+var BUILDER_SENTENCES_ML=[
+{ml:"Njan oru vidyarthi aanu.",noteMl:"wa = topic marker. Malayalam-ilum subject-ine topic aayi set cheyyum, Japanese-il wa mark cheyyum."},
+{ml:"Ithu oru pusthakamanu.",noteMl:"kore = ithu (aduthu). sore = naduvil, are = dooram."},
+{ml:"Njan sushi kazhikkunnu.",noteMl:"Object + o, verb avasanam — Malayalam order pole dhaan."},
+{ml:"Avan schoolilekku pokunnu.",noteMl:"e = dhisha (ilekku). Ezhuthu he, uchaaranam e."},
+{ml:"Enikku pooccha ishtamanu.",noteMl:"suki (ishtam) nte vastu ga mark varum. Malayalam-il order maarum, Japanese-il vastu munnil varum."},
+{ml:"Athu oru car aanu.",noteMl:"are = athu (dooram). kore / sore / are = aduthu / nadu / dooram."},
+{ml:"Njan schoolil pusthakathine vaayikkunnu.",noteMl:"de = kriya nadakkunna sthalam. Malayalam-il '-il' pole."},
+{ml:"Avan snehithanodoppam stationilekku pokunnu.",noteMl:"to = odu koode (koode). Aalu koode undaayal to varum."},
+{ml:"Njan bus-il schoolilekku pokunnu.",noteMl:"de = vazhi (bus-il). Malayalam-il 'bus-il' ennu parayunnathu pole."},
+{ml:"Njan teacherinu pusthakathine kodukkunnu.",noteMl:"ni = kodukkunna aalu (-inu). Malayalam-il 'teacherinu' pole."},
+{ml:"Njan pusthakavum penum vaangunnu.",noteMl:"Noun list cheyyan to = '-um' (and). Randu nouninu naduvil varum."},
+{ml:"Avan dhinamum 7 manikku ezhunnirikkunnu.",noteMl:"ni = kikkitu neram point. Malayalam-il '7 manikku' pole."},
+{ml:"Njan 9 manikku ninnu 5 mani vare office-il pani cheyyunnu.",noteMl:"kara...made pair: ninnu...vare. Malayalam pattern pole dhaan."},
+{ml:"Njan naaley snehithanodoppam station vare nadakkum.",noteMl:"made = vare (until). Nouninu pinnil made varum."},
+{ml:"Avan dhinamum bus-il schoolilekku pokunnu.",noteMl:"de (vazhi) + e (dhisha) rendum oru sentence-il varam."},
+{ml:"Njan innale teacherodu ninnu Japanese padichu.",noteMl:"ni = srothassu / kodukkunna aalu. 'Sensei ni' na teacherodu ninnu enna artham."},
+{ml:"Tokyo Chennai-yil ninnu valare thanuppu aanu.",noteMl:"yori = vida (than). zutto = valare / innum adhikam (much)."},
+{ml:"Avan pusthakathine vaayichathinu sesham urangunnu.",noteMl:"te-form + kara = sesham (after doing...). yomu -> yonde -> yonde kara."}
+];
+BUILDER_SENTENCES.forEach(function(s,i){var h=BUILDER_SENTENCES_ML[i];if(h){s.ml=h.ml;s.noteMl=h.noteMl;}});
+/* Nepali (Nepglish) versions of the builder sentences, aligned by index */
+var BUILDER_SENTENCES_NE=[
+{ne:"Ma euta vidyarthi hun.",noteNe:"wa = vishaya chinha. Nepali ma pani kartalai vishaya jasari set garinchha, Japanese ma wa le chinha lagauchha."},
+{ne:"Yo euta kitab ho.",noteNe:"kore = yo (najik). sore = bichha ma, are = tadha."},
+{ne:"Ma sushi khanchhu.",noteNe:"Karma + o, kriya antya ma — Nepali kram jasto nai ho."},
+{ne:"U school tira janchha.",noteNe:"e = disha (tira). Lekhai he, bolai e."},
+{ne:"Malai biralo manparchha.",noteNe:"suki (manparne) sanga chij ma ga chinha lagchha. Nepali ma kram badlinchha, Japanese ma chij agadi aauchha."},
+{ne:"Tyo euta gaadi ho.",noteNe:"are = tyo (tadha). kore / sore / are = najik / bichha / tadha."},
+{ne:"Ma school ma kitab padhchhu.",noteNe:"de = kaam hune thaun. Nepali ma '-ma' jasto."},
+{ne:"U sathisanga station tira janchha.",noteNe:"to = sanga (sath). Manche sanga bhaye to aauchha."},
+{ne:"Ma bus ma school tira janchhu.",noteNe:"de = sadhan (bus ma). Nepali ma 'bus ma' bhane jasto."},
+{ne:"Ma shikshaklai kitab dinchhu.",noteNe:"ni = dine manche (-lai). Nepali ma 'shikshaklai' jasto."},
+{ne:"Ma kitab ra kalam kinchhu.",noteNe:"Noun suchi garna to = '-ra' (ra). Dui noun ko bich ma aauchha."},
+{ne:"U hara din 7 baje uthchha.",noteNe:"ni = sahi samaya point. Nepali ma '7 baje' jasto."},
+{ne:"Ma 9 baje dekhi 5 baje samma karyalaya ma kaam garchhu.",noteNe:"kara...made jodi: dekhi...samma. Nepali dhancha jasto nai ho."},
+{ne:"Ma bholi sathisanga station samma hidchhu.",noteNe:"made = samma (samma). Noun pachhi made aauchha."},
+{ne:"U hara din bus ma school tira janchha.",noteNe:"de (sadhan) + e (disha) dui pani eutai vakya ma auna sakchha."},
+{ne:"Ma hijo shikshak bata Japani sikyen.",noteNe:"ni = dine manche/srot. 'Sensei ni' ko artha shikshak bata (sikyen)."},
+{ne:"Tokyo Chennai bhanda dherai chiso chha.",noteNe:"yori = bhanda (bhanda badhi). zutto = dherai / ajha badhi (much)."},
+{ne:"U kitab padhisakepachi sutchha.",noteNe:"te-form + kara = pachhi (after doing...). yomu -> yonde -> yonde kara."}
+];
+BUILDER_SENTENCES.forEach(function(s,i){var h=BUILDER_SENTENCES_NE[i];if(h){s.ne=h.ne;s.noteNe=h.noteNe;}});
 var builderGame=null;
 function sbShuffleTiles(n){
   var a=[];for(var i=0;i<n;i++)a.push(i);
@@ -622,7 +895,7 @@ function sbShuffleTiles(n){
 }
 function renderBuilderHome(){
   var body=document.getElementById("builderGameBody");if(!body)return;
-  body.innerHTML='<p class="muted">Read the Tamil sentence, then tap the Japanese tiles in the correct order. Tap a placed tile to send it back.</p>'+
+  body.innerHTML='<p class="muted">'+L2("Read the Tamil sentence, then tap the Japanese tiles in the correct order. Tap a placed tile to send it back.","Hindi sentence padho, phir Japanese tiles ko sahi order mein dabao. Rakha hua tile wapas bhejne ke liye uspar tap karo.","Malayalam vaakku vaayichu, pinnidu Japanese tiles sariyaya order-il thoduka. Vecha tile thirichu ayakkanaan athil thoduka.","Nepali vakya padhnuhos, ani Japanese tiles sahi kram ma thichnu.hos. Rakheko tile farkauna tyas ma thichnu.hos.")+'</p>'+
   '<div class="sb-levels">'+
   '<button class="btn btn-ghost" data-sb-level="E">Easy<small style="display:block;font-weight:600;color:var(--muted)">2–3 tiles · 6 sentences</small></button>'+
   '<button class="btn btn-ghost" data-sb-level="M">Medium<small style="display:block;font-weight:600;color:var(--muted)">4 tiles · 6 sentences</small></button>'+
@@ -671,7 +944,7 @@ function renderBuilderRound(fresh){
   var full=true;r.placed.forEach(function(x){if(x===null)full=false;});
   var fullJp=s.tokens.map(function(t){return t[0];}).join(" ");
   body.innerHTML='<div class="sb-top"><span>Sentence '+(builderGame.idx+1)+' / '+builderGame.list.length+'</span><span>First-try correct: '+builderGame.firstTryRight+'</span></div>'+
-  '<p class="sb-label">Build this sentence in Japanese:</p><p class="sb-prompt">'+esc(s.tamil)+'</p>'+
+  '<p class="sb-label">Build this sentence in Japanese:</p><p class="sb-prompt">'+esc(sentenceText(s))+'</p>'+
   '<div class="sb-slots">'+slotsHtml+'</div>'+
   '<p class="sb-label">Tiles</p><div class="sb-loop">'+(poolHtml||'<span class="muted">All tiles placed</span>')+'</div>'+
   '<div class="sb-actions"><button class="btn btn-vermilion" id="sbCheck" '+((full&&!r.solved)?"":"disabled")+'>Check answer</button>'+
@@ -708,7 +981,7 @@ function sbCheck(){
     addXP(5);
     markSlotClasses(flags);
     var last=b.idx===b.list.length-1;
-    fb.innerHTML='<div class="q-explain"><strong>Correct.</strong><div style="margin-top:.3rem">'+esc(s.note)+'</div>'+
+    fb.innerHTML='<div class="q-explain"><strong>Correct.</strong><div style="margin-top:.3rem">'+esc(sentenceNote(s))+'</div>'+
     '<div class="q-actions" style="justify-content:flex-start"><button class="btn btn-dark" id="sbNext">'+(last?"See result":"Next sentence")+' <svg><use href="#i-arrow"/></svg></button></div></div>';
     var cb=document.getElementById("sbCheck");if(cb)cb.disabled=true;
     var nb=document.getElementById("sbNext");
@@ -732,6 +1005,8 @@ function renderBuilderResult(){
 }
 
 /* ---------- thodakkam init ---------- */
+applyStaticStrings();
+syncLangUI();
 updateStreak();
 renderBadges();
 renderToday();
@@ -751,6 +1026,10 @@ if(builderCard)builderCard.addEventListener("click",function(){
   if(sg)sg.scrollIntoView({behavior:"smooth",block:"start"});
 });
 $$("#quizModes button").forEach(function(b){b.addEventListener("click",function(){startQuiz(b.getAttribute("data-quiz-mode"));});});
+var langListEl=$("#langList");
+if(langListEl)langListEl.addEventListener("click",function(e){var b=e.target.closest("[data-lang-choose]");if(b&&!b.disabled)setLang(b.getAttribute("data-lang-choose"));});
+var langSearchEl=$("#langSearch");
+if(langSearchEl)langSearchEl.addEventListener("input",function(){settingsQuery=langSearchEl.value;renderSettings();});
 var hash=(location.hash||"").replace("#","");
 if(hash&&VIEWS.indexOf(hash)>=0)showView(hash);else showView("today");
 })();
