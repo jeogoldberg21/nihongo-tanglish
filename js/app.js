@@ -224,6 +224,7 @@ function setLang(lang,quiet){
   renderPhrases(currentPhrase||(D.phrases[0]&&D.phrases[0].id));
   quiz=null;var qb=$("#quizBox");if(qb)qb.innerHTML="";renderQuizModesActive("");
   builderGame=null;renderBuilderHome();
+  writing=null;renderWritingHome();
   if(!quiet){var TOASTS={ta:"Ippo Tamil (Tanglish) vazhiyil padichitu irukkeenga!",hi:"Ab Hindi (Hinglish) mein seekh rahe ho — badhai ho!",ml:"Ippo Malayalam (Manglish) vazhiyil padichukondirikkukayanu!",ne:"Ab tapai Nepali (Nepglish) ma sikdairahanu bhayeko cha — badhai chha!"};toast(TOASTS[LANG()]||TOASTS.ta);}
 }
 var toastTimer=null;
@@ -1004,6 +1005,167 @@ function renderBuilderResult(){
   document.getElementById("sbChange").addEventListener("click",function(){renderBuilderHome();});
 }
 
+/* ---------- ezhuthu payirchi / writing practice ----------
+   Trace the faint guide glyph on canvas. Scoring = share of the glyph's
+   ink pixels covered by the learner's strokes (with a small tolerance),
+   so no stroke-order dataset is needed and it works fully offline. */
+var WRITE_SIZE=360,WRITE_FONT='240px "Noto Sans JP",sans-serif';
+var WSTR={
+ ta:{intro:"Guide character mela ezhudhi pazhagunga. Konjam nerathukku appuram guide-a maraichu, ninaivil irundhu ezhudha try pannunga!",check:"Check",clear:"Clear",next:"Next character",hide:"Guide-a marai",show:"Guide-a kaattu",trace:"Indha character-a trace pannunga:",pass:"Super! Character nalla cover aayiduchu.",again:"Konjam ink miss aagudhu — guide oda lines mela meendum ezhudhunga.",resultUnit:"characters correct.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"},
+ hi:{intro:"Guide akshar par likhkar abhyas karo. Thodi der baad guide chhupakar, yaad se likhne ki koshish karo!",check:"Check",clear:"Saaf karo",next:"Agla akshar",hide:"Guide chhupao",show:"Guide dikhao",trace:"Is akshar ko trace karo:",pass:"Badhai ho! Akshar achhi tarah cover ho gaya.",again:"Thodi siyan miss hai — guide ki rekhao par dobara likho.",resultUnit:"akshar sahi hue.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"},
+ ml:{intro:"Guide aksharam mela ezhuthi parichayikkuka. Kurach nerathinu sesham guide maraachu, ormathil ninnu ezhuthaan prayathikkuka!",check:"Check cheyyuka",clear:"Maaykkuka",next:"Adutha aksharam",hide:"Guide maraikkuka",show:"Guide kaanikkuka",trace:"Ee aksharathine trace cheyyuka:",pass:"Adipoli! Aksharam nannaayi cover aayi.",again:"Koncham ink kandilla — guide lines mela veendum ezhuthuka.",resultUnit:"aksharangal shariyaayi.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"},
+ ne:{intro:"Guide akshar maathi lekhera abhyas garnuhos. Alikati pachhi guide lukaera, samjhana bata lekhna prayas garnuhos!",check:"Check garnuhos",clear:"Saaf garnuhos",next:"Arko akshar",hide:"Guide lukaunuhos",show:"Guide dekhaunuhos",trace:"Yo akshar lai trace garnuhos:",pass:"Ramro! Akshar ramrari cover bhayo.",again:"Ali ink chhuto chha — guide ka rekha maathi feri lekhnuhos.",resultUnit:"akshar haru sahi bhae.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"}
+};
+function wStr(){return WSTR[LANG()]||WSTR.ta;}
+var writing=null,lastWritingMode="hira";
+function writingList(mode){
+  if(mode==="kata")return shuffle(D.kana.map(function(k){return {ch:k[1],sub:k[2],speak:k[1]};}));
+  if(mode==="kanji")return shuffle(D.kanji.filter(function(k){return k.ch.length===1;}).map(function(k){return {ch:k.ch,sub:glossOf(k)+" · "+k.reading,speak:k.exJp};}));
+  return shuffle(D.kana.map(function(k){return {ch:k[0],sub:k[2],speak:k[0]};}));
+}
+function renderWritingHome(){
+  var body=document.getElementById("writingGameBody");if(!body)return;
+  var s=wStr();
+  var kanjiN=D.kanji.filter(function(k){return k.ch.length===1;}).length;
+  body.innerHTML='<p class="muted">'+esc(s.intro)+'</p>'+
+  '<div class="sb-levels">'+
+  '<button class="btn btn-ghost" data-write-mode="hira">'+esc(s.hira)+'<small style="display:block;font-weight:600;color:var(--muted)">'+D.kana.length+' characters</small></button>'+
+  '<button class="btn btn-ghost" data-write-mode="kata">'+esc(s.kata)+'<small style="display:block;font-weight:600;color:var(--muted)">'+D.kana.length+' characters</small></button>'+
+  '<button class="btn btn-ghost" data-write-mode="kanji">'+esc(s.kanji)+'<small style="display:block;font-weight:600;color:var(--muted)">'+kanjiN+' characters</small></button>'+
+  '</div>';
+  $$("[data-write-mode]",body).forEach(function(b){b.addEventListener("click",function(){startWriting(b.getAttribute("data-write-mode"));});});
+}
+function startWriting(mode){
+  lastWritingMode=mode;
+  writing={mode:mode,list:writingList(mode),idx:0,passed:0,solved:false,showGuide:true,ink:[],round:0};
+  renderWritingRound(true);
+}
+function drawWriteGuide(){
+  var c=document.getElementById("writeGuide");if(!c||!writing)return;
+  var x=c.getContext("2d");
+  x.clearRect(0,0,WRITE_SIZE,WRITE_SIZE);
+  x.strokeStyle="rgba(23,32,43,.16)";x.lineWidth=2;
+  x.strokeRect(4,4,WRITE_SIZE-8,WRITE_SIZE-8);
+  x.beginPath();
+  x.moveTo(WRITE_SIZE/2,4);x.lineTo(WRITE_SIZE/2,WRITE_SIZE-4);
+  x.moveTo(4,WRITE_SIZE/2);x.lineTo(WRITE_SIZE-4,WRITE_SIZE/2);
+  x.moveTo(4,4);x.lineTo(WRITE_SIZE-4,WRITE_SIZE-4);
+  x.moveTo(WRITE_SIZE-4,4);x.lineTo(4,WRITE_SIZE-4);
+  x.stroke();
+  if(writing.showGuide){
+    x.font="700 "+WRITE_FONT;x.fillStyle="rgba(178,51,23,.16)";
+    x.textAlign="center";x.textBaseline="middle";
+    x.fillText(writing.list[writing.idx].ch,WRITE_SIZE/2,WRITE_SIZE/2+14);
+  }
+}
+function computeWriteInk(){
+  if(!writing)return;
+  var off=document.createElement("canvas");off.width=WRITE_SIZE;off.height=WRITE_SIZE;
+  var x=off.getContext("2d");
+  x.font="700 "+WRITE_FONT;x.fillStyle="#000";x.textAlign="center";x.textBaseline="middle";
+  x.fillText(writing.list[writing.idx].ch,WRITE_SIZE/2,WRITE_SIZE/2+14);
+  var d=x.getImageData(0,0,WRITE_SIZE,WRITE_SIZE).data;
+  var ink=[];
+  for(var py=0;py<WRITE_SIZE;py+=2)for(var px=0;px<WRITE_SIZE;px+=2){
+    if(d[(py*WRITE_SIZE+px)*4+3]>90)ink.push([px,py]);
+  }
+  writing.ink=ink;
+}
+function writeCoverage(){
+  var uc=document.getElementById("writeUser");if(!uc||!writing||!writing.ink.length)return 0;
+  var d=uc.getContext("2d").getImageData(0,0,WRITE_SIZE,WRITE_SIZE).data;
+  var hit=0,R=7;
+  for(var i=0;i<writing.ink.length;i++){
+    var px=writing.ink[i][0],py=writing.ink[i][1],found=false;
+    for(var dy=-R;dy<=R&&!found;dy+=3)for(var dx=-R;dx<=R&&!found;dx+=3){
+      var nx=px+dx,ny=py+dy;
+      if(nx>=0&&ny>=0&&nx<WRITE_SIZE&&ny<WRITE_SIZE&&d[(ny*WRITE_SIZE+nx)*4+3]>0)found=true;
+    }
+    if(found)hit++;
+  }
+  return hit/writing.ink.length;
+}
+function renderWritingRound(fresh){
+  var body=document.getElementById("writingGameBody");if(!body||!writing)return;
+  if(writing.idx>=writing.list.length){renderWritingResult();return;}
+  if(fresh)writing.round++;writingRoundAtRender=writing.round;
+  var item=writing.list[writing.idx],s=wStr();
+  writing.solved=false;writing.showGuide=true;
+  body.innerHTML='<div class="sb-top"><span>Character '+(writing.idx+1)+' / '+writing.list.length+'</span><span>Passed: '+writing.passed+'</span></div>'+
+  '<p class="write-prompt">'+esc(s.trace)+' <span class="write-big" lang="ja">'+esc(item.ch)+'</span> <span class="muted" style="font-weight:700">'+esc(item.sub)+'</span></p>'+
+  '<div class="write-stage"><canvas id="writeGuide" width="'+WRITE_SIZE+'" height="'+WRITE_SIZE+'"></canvas><canvas id="writeUser" class="write-user" width="'+WRITE_SIZE+'" height="'+WRITE_SIZE+'"></canvas></div>'+
+  '<div class="write-controls">'+
+  '<button class="btn btn-speak" data-speak="'+esc(item.speak)+'"><svg><use href="#i-sound"/></svg> Listen</button>'+
+  '<button class="btn btn-ghost" id="writeClear" type="button">'+esc(s.clear)+'</button>'+
+  '<button class="btn btn-ghost" id="writeGuideToggle" type="button">'+esc(s.hide)+'</button>'+
+  '<button class="btn btn-vermilion" id="writeCheck" type="button">'+esc(s.check)+'</button></div>'+
+  '<div id="writeFeedback"></div>';
+  drawWriteGuide();computeWriteInk();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){
+    if(writing&&writing.round===writingRoundAtRender){drawWriteGuide();computeWriteInk();}
+  });
+  var uc=document.getElementById("writeUser");
+  var uctx=uc.getContext("2d");
+  uctx.lineWidth=11;uctx.lineCap="round";uctx.lineJoin="round";uctx.strokeStyle="#17202b";
+  var drawing=false,lx=0,ly=0;
+  function pos(e){var r=uc.getBoundingClientRect();return {x:(e.clientX-r.left)*WRITE_SIZE/r.width,y:(e.clientY-r.top)*WRITE_SIZE/r.height};}
+  uc.addEventListener("pointerdown",function(e){
+    if(!writing||writing.solved)return;
+    e.preventDefault();try{uc.setPointerCapture(e.pointerId);}catch(err){}
+    var p=pos(e);lx=p.x;ly=p.y;drawing=true;
+    uctx.beginPath();uctx.moveTo(lx,ly);uctx.lineTo(lx+0.1,ly+0.1);uctx.stroke();
+  });
+  uc.addEventListener("pointermove",function(e){
+    if(!drawing||writing.solved)return;
+    var p=pos(e);
+    uctx.beginPath();uctx.moveTo(lx,ly);uctx.lineTo(p.x,p.y);uctx.stroke();
+    lx=p.x;ly=p.y;
+  });
+  function stopDraw(){drawing=false;}
+  uc.addEventListener("pointerup",stopDraw);
+  uc.addEventListener("pointercancel",stopDraw);
+  var clearBtn=document.getElementById("writeClear");
+  if(clearBtn)clearBtn.addEventListener("click",function(){
+    uctx.clearRect(0,0,WRITE_SIZE,WRITE_SIZE);
+    var fb=document.getElementById("writeFeedback");if(fb)fb.innerHTML="";
+  });
+  var togBtn=document.getElementById("writeGuideToggle");
+  if(togBtn)togBtn.addEventListener("click",function(){
+    writing.showGuide=!writing.showGuide;drawWriteGuide();
+    togBtn.textContent=writing.showGuide?wStr().hide:wStr().show;
+  });
+  var checkBtn=document.getElementById("writeCheck");
+  if(checkBtn)checkBtn.addEventListener("click",writeCheck);
+}
+var writingRoundAtRender=0;
+function writeCheck(){
+  if(!writing||writing.solved)return;
+  var pct=Math.round(writeCoverage()*100);
+  var fb=document.getElementById("writeFeedback");if(!fb)return;
+  var s=wStr();
+  if(pct>=80){
+    writing.solved=true;writing.passed++;addXP(5);
+    var last=writing.idx===writing.list.length-1;
+    fb.innerHTML='<div class="q-explain"><strong>'+pct+'% — '+esc(s.pass)+'</strong>'+
+    '<div class="q-actions" style="justify-content:flex-start"><button class="btn btn-dark" id="writeNext">'+(last?"See result":esc(s.next))+' <svg><use href="#i-arrow"/></svg></button></div></div>';
+    var nb=document.getElementById("writeNext");
+    if(nb)nb.addEventListener("click",function(){writing.idx++;renderWritingRound(true);});
+    var cb=document.getElementById("writeCheck");if(cb)cb.disabled=true;
+  }else{
+    fb.innerHTML='<div class="q-explain bad"><strong>'+pct+'% — '+esc(s.again)+'</strong></div>';
+  }
+}
+function renderWritingResult(){
+  var body=document.getElementById("writingGameBody");if(!body||!writing)return;
+  var total=writing.list.length,s=wStr();
+  body.innerHTML='<div class="q-result"><div class="score">'+writing.passed+' / '+total+'</div>'+
+  '<p style="font-weight:800;font-size:1.15rem">'+writing.passed+' '+esc(s.resultUnit)+'</p></div>'+
+  '<div class="q-actions"><button class="btn btn-vermilion" id="writeAgain">Play again <svg><use href="#i-arrow"/></svg></button>'+
+  '<button class="btn btn-ghost" id="writeChange">Change mode</button></div>';
+  document.getElementById("writeAgain").addEventListener("click",function(){startWriting(writing.mode);});
+  document.getElementById("writeChange").addEventListener("click",function(){writing=null;renderWritingHome();});
+}
+
 /* ---------- thodakkam init ---------- */
 applyStaticStrings();
 syncLangUI();
@@ -1020,10 +1182,18 @@ renderKanji();
 renderGrammar();
 renderPhrases(D.phrases[0].id);
 renderBuilderHome();
+renderWritingHome();
 var builderCard=document.getElementById("builderModeCard");
 if(builderCard)builderCard.addEventListener("click",function(){
   var sg=document.getElementById("sentenceGame");
   if(sg)sg.scrollIntoView({behavior:"smooth",block:"start"});
+});
+var writingCard=document.getElementById("writingModeCard");
+if(writingCard)writingCard.addEventListener("click",function(e){
+  e.stopImmediatePropagation();
+  var sg=document.getElementById("writingGame");
+  if(sg)sg.scrollIntoView({behavior:"smooth",block:"start"});
+  if(!writing)startWriting(lastWritingMode);
 });
 $$("#quizModes button").forEach(function(b){b.addEventListener("click",function(){startQuiz(b.getAttribute("data-quiz-mode"));});});
 var langListEl=$("#langList");
