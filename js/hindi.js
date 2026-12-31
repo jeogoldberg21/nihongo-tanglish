@@ -131,9 +131,9 @@
       ex: ["Ye kitaab hi hai, dekho.", "Kal chhutti hai, dekho."]
     },
     shika: {
-      hinglish: "'Sirf yehi' Hindi mein bolte hain. Japanese mein shika + negative verb combo: 'yasai shika tabemasen' = sabzi hi khata hoon, kuch aur nahi (matlab: sirf sabzi).",
+      hinglish: "'Sirf ... hi' Hindi mein bolte hain. Japanese mein shika ke saath negative verb aata hai: 'yasai shika tabemasen' = main sirf sabzi khata/khati hoon, aur kuch nahi.",
       hindi: "Hindi: 'sirf sabzi hi khata hoon' wala negative feeling. Japanese grammar mein negative zaroori hai.",
-      mistake: "Positive verb ke saath shika mat lagao. Shika aaye to verb negative hi hoga ('tabemasen', 'arimasen').",
+      mistake: "Shika ke saath negative verb/predicate zaroori hai. 'Yasai shika tabemasen' ka matlab 'main sirf sabzi khata/khati hoon' hai, 'main sabzi nahi khata/khati' nahi.",
       ex: ["Main sirf sabzi hi khata hoon (kuch aur nahi)."]
     }
   };
@@ -251,7 +251,7 @@
     { title: "Masu verbs — polite kaam, verb aakhir mein",
       hinglish: "Verb + masu = polite present/future. 'Kha raha hoon / khaunga' dono masu hi hoga, context se pata chalega. Order: subject, object, verb — Hindi ki tarah exact.",
       ex: ["Main chaawal kha raha hoon.", "Woh school ki taraf ja raha hai.", "Chhatra kitaab padh raha hai."],
-      mistake: "English ki tarah verb beech mein mat lagao. Verb hamesha aakhir mein. Object ho to o mark lagao." },
+      mistake: "Japanese mein kriya aam taur par aakhir mein aati hai, lekin particles ke kaaran kram badal sakta hai. Seedhe object ke baad を (o) aata hai." },
     { title: "Nai — 'nahi / nahi karta' negative",
       hinglish: "'Nahi khata' matlab verb + masen. Casual mein nai par khatm hota hai. Hindi mein 'nahi' verb ke peeche aata hai, Japanese mein bhi bilkul waise hi.",
       ex: ["Main sushi nahi khata.", "Aaj nahi jaunga.", "Paani nahi hai."],

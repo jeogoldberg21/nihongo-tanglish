@@ -128,9 +128,9 @@
       ex: ["Yo kitab nai ho, hera.", "Bholi bida ho, hera."]
     },
     shika: {
-      nepglish: "'Yati matra' Nepali ma bhanchhaun. Japanese ma shika + nakaratmak kriya jodi: 'yasai shika tabemasen' = tarkari matra khanchhu (aru khandina) bhanne artha.",
+      nepglish: "'Matra' bhanchhaun. Japanese ma shika sanga nakaratmak kriya aauchha: 'yasai shika tabemasen' = tarkari matra khanchhu, aru kehi khadina.",
       nepali: "Nepali: 'tarkari matra khanchhu / khandina aru' jasto nakaratmak bhawna. Japanese vyakaranma nakaratmak aniwarya chha.",
-      mistake: "Sakar kriya sanga shika nalagaaunus. Shika aayo bhane kriya nakaratmak nai huncha ('tabemasen', 'arimasen').",
+      mistake: "Shika sanga nakaratmak kriya/predicate chahinchha. 'Yasai shika tabemasen' ko artha 'tarkari matra khanchhu' ho, 'tarkari khadina' hoina.",
       ex: ["Ma tarkari matra khanchhu (aru khandina)."]
     }
   };

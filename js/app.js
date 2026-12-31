@@ -32,11 +32,11 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
    2) add its gloss field (o[code]) in a patch file like js/hindi.js,
    3) add its explanation fields and extend the L2() call sites. */
 var LANGS=[
- {code:"ta",name:"Tamil",native:"தமிழ்",label:"Tanglish",desc:"Tamil explanations in English letters",available:true},
- {code:"hi",name:"Hindi",native:"हिंदी",label:"Hinglish",desc:"Hindi explanations in English letters",available:true},
+ {code:"ta",name:"Tamil",native:"தமிழ்",label:"Tamil (Latin script)",desc:"Tamil explanations written in Latin letters",available:true},
+ {code:"hi",name:"Hindi",native:"हिंदी",label:"Hindi (Latin script)",desc:"Hindi explanations written in Latin letters",available:true},
  {code:"te",name:"Telugu",native:"తెలుగు",label:"Tenglish",desc:"Telugu explanations in English letters",available:false},
- {code:"ml",name:"Malayalam",native:"മലയാളം",label:"Manglish",desc:"Malayalam explanations in English letters",available:true},
- {code:"ne",name:"Nepali",native:"नेपाली",label:"Nepglish",desc:"Nepali explanations in English letters",available:true},
+ {code:"ml",name:"Malayalam",native:"മലയാളം",label:"Malayalam (Latin script)",desc:"Malayalam explanations written in Latin letters",available:true},
+ {code:"ne",name:"Nepali",native:"नेपाली",label:"Nepali (Latin script)",desc:"Nepali explanations written in Latin letters",available:true},
  {code:"kn",name:"Kannada",native:"ಕನ್ನಡ",label:"Kanglish",desc:"Kannada explanations in English letters",available:false},
  {code:"bn",name:"Bengali",native:"বাংলা",label:"Banglish",desc:"Bengali explanations in English letters",available:false},
  {code:"mr",name:"Marathi",native:"मराठी",label:"Marathish",desc:"Marathi explanations in English letters",available:false}
@@ -49,8 +49,8 @@ function L2(ta,hi,ml,ne){var l=LANG();if(l==="ne"&&ne)return ne;if(l==="ml"&&ml)
 function glossOf(o){if(!o)return "";var lang=LANG();if(lang==="ta")return o.ta||"";return o[lang]||o.hi||o.ta||"";}
 var settingsQuery="";
 function kanaHint(k){var l=LANG();if(l==="ne")return k[6]||k[5]||k[4]||k[3];if(l==="ml")return k[5]||k[4]||k[3];if(l==="hi")return k[4]||k[3];return k[3];}
-function explLabel(){return isMl()?"Explanation — Manglish":isHi()?"Explanation — Hinglish":LANG()==="ne"?"Explanation — Nepglish":"Explanation — Tanglish";}
-function noteLabel(){return isMl()?"Manglish note:":isHi()?"Hinglish note:":LANG()==="ne"?"Nepglish note:":"Tanglish note:";}
+function explLabel(){return isMl()?"Explanation — Malayalam (Latin script)":isHi()?"Explanation — Hindi (Latin script)":LANG()==="ne"?"Explanation — Nepali (Latin script)":"Explanation — Tamil (Latin script)";}
+function noteLabel(){return isMl()?"Malayalam note:":isHi()?"Hindi note:":LANG()==="ne"?"Nepali note:":"Tamil note:";}
 function blockGloss(b){if(!b)return "";var l=LANG();return b[l]||b.hi||b.ta||"";}
 function nativeLine(s,two){var l=LANG(),k=two?"2":"";return s[l+k]||s["hi"+k]||s["ta"+k];}
 function sentenceText(s){var l=LANG();if(l==="ta")return s.tamil;return s[l]||s.hi||s.tamil;}
@@ -58,12 +58,12 @@ function sentenceNote(s){var l=LANG();if(l==="ta")return s.note;if(l==="ne")retu
 var STRINGS={
  brandName:{ta:"N5 Tanglish",hi:"N5 Hinglish"},
  brandSub:{ta:"Japanese for Tamilians",hi:"Japanese through Hindi"},
- sideNote:{ta:"Tamil and Japanese use the same word order: subject, object, verb. The verb comes last.",hi:"Hindi aur Japanese dono mein word order same hai: subject, object, verb. Verb aakhir mein aata hai."},
+ sideNote:{ta:"Japanese and Tamil commonly place the verb at the end. Japanese particles mark each word’s role, so word order can vary.",hi:"Japanese aur Hindi mein aam taur par kriya aakhir mein aati hai. Japanese particles shabdon ki bhoomika batate hain, isliye kram badal sakta hai."},
  topUnitSub:{ta:"through Tamil",hi:"Hindi ke dwara"},
  heroTitle:{ta:'Learn Japanese,<br><span>through Tamil.</span>',hi:'Learn Japanese,<br><span>through Hindi.</span>'},
  heroP:{ta:"All explanations are in Tamil written in English letters (Tanglish). Every word shows Japanese, its pronunciation in romaji, and the Tamil meaning.",hi:"Saari vyakhya Hindi mein, Roman aksharon mein (Hinglish) di gayi hai. Har shabd mein Japanese, uska romaji uchcharan, aur Hindi arth dikhega."},
  compareLine:{ta:"Naan palli-la book-ah padikkiren. Subject, idam, object, verb — Tamil order dhaan.",hi:"Main school mein kitaab padh raha hoon. Subject, jagah, object, verb — Hindi order hi hai."},
- kanaHeadP:{ta:"Japanese has 46 kana. Each kana is one sound. Tap a tile to see a note and hear it.",hi:"Japanese mein 46 kana hote hain. Har kana ek hi awaz hai. Kisi tile par tap karke note dekho aur awaz suno."},
+ kanaHeadP:{ta:"Hiragana aur katakana mein 46-46 basic akshar hote hain. Har akshar ek mora (dhvani ki lay) dikhata hai. Uchcharan dekhne aur sunne ke liye tile chuno.",hi:"Hiragana aur katakana mein 46-46 mool akshar hote hain. Har akshar ek mora (dhvani ki lay) dikhata hai. Uchcharan dekhne aur sunne ke liye tile chunein."},
  kanaComboP:{ta:"Indha chinna kurigal sound-a maattrum. Tamil-la idhu illa. Artham maaridum.",hi:"Ye chhote nishaan awaz badal dete hain. Hindi mein ye nahi hota. Arth badal jayega."},
  kanaPracticeP:{ta:"10 questions. A Tamil note appears after each answer.",hi:"10 sawal. Har jawab ke baad Hindi note aayega."},
  particlesH1:{ta:"Particles — Tamil suffixes as separate words",hi:"Particles — Hindi postpositions as separate words"},
@@ -81,11 +81,11 @@ var STRINGS={
  eCard:{ta:'<span class="decision-char" lang="ja">へ e</span><h3>Direction</h3><p>Tamil: <strong>-ku / pakkam</strong>.</p><ul><li><span lang="ja">がっこうへ いきます</span> — palli pakkam poren</li><li><span lang="ja">にほんへ いきたい</span> — Japan poganum</li></ul><p class="mini-rule">“Nokki” poguradhu. Ezhuthu へ, ucharippu <strong>e</strong>.</p>',hi:'<span class="decision-char" lang="ja">へ e</span><h3>Direction</h3><p>Hindi: <strong>-ki taraf / -ko</strong>.</p><ul><li><span lang="ja">がっこうへ いきます</span> — school ki taraf ja raha hoon</li><li><span lang="ja">にほんへ いきたい</span> — Japan jaana hai</li></ul><p class="mini-rule">“Taraf” jaana. Likha へ hai, bolte <strong>e</strong> hain.</p>'},
  deCard:{ta:'<span class="decision-char" lang="ja">で de</span><h3>Action nadakkum idam</h3><p>Tamil: <strong>-la</strong> (idam). Vazhi na <strong>-aal / vechi</strong>.</p><ul><li><span lang="ja">とうきょうで はたらきます</span> — Tokyo-la velai seiren</li><li><span lang="ja">バスで いきます</span> — bus-la poren</li></ul><p class="mini-rule">Action nadakkum idam. “Bus-la / pen-la” endru vazhiyum.</p>',hi:'<span class="decision-char" lang="ja">で de</span><h3>Action hone ki jagah</h3><p>Hindi: <strong>-mein</strong> (jagah). Sadhan ho to <strong>-se</strong>.</p><ul><li><span lang="ja">とうきょうで はたらきます</span> — Tokyo mein kaam karta hoon</li><li><span lang="ja">バスで いきます</span> — bus se ja raha hoon</li></ul><p class="mini-rule">Kaam hone ki jagah. “Bus se / pen se” wala sadhan bhi.</p>'},
  niCallout:{ta:'<strong>Remember:</strong> <span lang="ja">に</span> = reach / point · <span lang="ja">へ</span> = nokki · <span lang="ja">で</span> = anga seiren. Tamil-la: <em>palli-<u>ku</u> poren</em> (ni/e), <em>palli-<u>la</u> padikkiren</em> (de).',hi:'<strong>Remember:</strong> <span lang="ja">に</span> = pahunch / point · <span lang="ja">へ</span> = taraf · <span lang="ja">で</span> = wahin karta hoon. Hindi mein: <em>school <u>ja</u> raha hoon</em> (ni/e), <em>school <u>mein</u> padh raha hoon</em> (de).'},
- builderP:{ta:"Pick a scene. Japanese and Tamil use the same order: subject, place, object, verb.",hi:"Ek scene chuno. Japanese aur Hindi dono mein same order hai: subject, jagah, object, verb."},
+ builderP:{ta:"Pick a scene. Japanese and Tamil often put the verb last. Japanese particles mark the subject, place, and object.",hi:"Ek drishya chunein. Japanese aur Hindi mein aksar kriya aakhir mein aati hai. Japanese particles karta, jagah aur karma ki bhoomika dikhate hain."},
  thLang:{ta:"In Tamil",hi:"In Hindi"},
  particlePracticeP:{ta:"Choose the correct particle for each blank. Notes are in Tamil.",hi:"Har khaali jagah ke liye sahi particle chuno. Notes Hindi mein hain."},
  wordsHeadP:{ta:"Tap a card to see the answer (romaji + Tamil meaning). Marking “Mark known” removes it from your review list.",hi:"Card par tap karke jawab dekho (romaji + Hindi arth). “Mark known” dabane se card review list se hat jayega."},
- kanjiHeadP:{ta:"N5 has about 103 kanji. Here are the core 74. Start with the kanji below and use Previous / Next to move one by one. Search, or tap any kanji in the grid, to jump to it — the Tamil meaning is under every kanji.",hi:"N5 mein lagbhag 103 kanji hote hain. Yahaan ke core 74 hain. Neeche wale kanji se shuru karo aur Previous / Next se ek-ek karke badho. Search karo, ya grid mein kisi kanji par tap karke uspar jao — har kanji ke neeche Hindi arth hai."},
+ kanjiHeadP:{ta:"Study 74 beginner kanji. JLPT does not publish a fixed official kanji list, so lists and counts vary. Use Previous / Next to study one by one, or search and tap a kanji in the grid. The meaning is under every kanji.",hi:"Yahaan 74 shuruaati kanji padhein. JLPT ki koi nishchit adhikarik kanji suchi nahi hai, isliye suchiyon aur ginti mein farak hota hai. Ek-ek karke padhne ke liye Previous / Next chunein, ya khojkar grid mein kanji chunein."},
  kanjiSearchPh:{ta:"Search by meaning (Tamil or English), reading, or word…",hi:"Arth (Hindi ya English), uchcharan, ya shabd se khojo…"},
  grammarHeadP:{ta:"Every lesson is explained in Tamil. The “Watch out” box covers common mistakes for Tamil learners.",hi:"Har lesson Hindi mein samjhaya gaya hai. “Watch out” box mein Hindi learners ki aam galtiyan hain."},
  phrasesHeadP:{ta:"Useful sentences for real situations. Tap the speaker icon to hear each line.",hi:"Asli zindagi ke liye upyogi sentence. Har line sunne ke liye speaker icon dabao."},
@@ -93,18 +93,19 @@ var STRINGS={
  quizVocabSub:{ta:"Word → Tamil meaning",hi:"Word → Hindi meaning"},
  quizKanjiSub:{ta:"Kanji → Tamil meaning",hi:"Kanji → Hindi meaning"},
  settingsP:{ta:"Choose the language your Japanese lessons are explained in. Your progress stays the same whichever language you pick.",hi:"Woh bhasha chuno jismein aapke Japanese lessons samjhaye jayein. Jo bhi bhasha chuno, aapki progress wahi rahegi."},
+ scriptNote:{ta:"Learner-language explanations currently use Latin letters. Japanese is shown in kana or kanji, with romaji pronunciation support.",hi:"Filhaal in bhashaon ki vyakhya Latin aksharon mein hai. Japanese kana ya kanji mein dikhayi jaati hai, saath mein romaji uchcharan bhi diya hai."},
  settingsNote:{ta:"More languages are coming soon. When yours arrives, it will appear here.",hi:"Aur bhashayein jald aa rahi hain. Aapki bhasha aate hi yahaan dikhegi."},
  langSearchPh:{ta:"Search languages…",hi:"Bhashayein khojo…"}
 };
 /* Malayalam (Manglish) strings for the static page text above, keyed the same way */
 var STRINGS_ML={
  brandName:"N5 Manglish",brandSub:"Japanese Malayalam vazhiyil",
- sideNote:"Malayalamum Japaneseum ore vaakku order aanu: subject, object, verb. Verb avasanam varum.",
+ sideNote:"Japanese and Malayalam commonly place the verb at the end. Japanese particles mark each word’s role, so word order can vary.",
  topUnitSub:"Malayalam vazhiyil",
  heroTitle:'Learn Japanese,<br><span>through Malayalam.</span>',
  heroP:"Ellaa vyakhyanangalum English aksharathil Malayalam-il (Manglish) aanu. Oro vaakkum Japanese, romaji uchaaranam, Malayalam artham sahitham kaanikkum.",
  compareLine:"Njaan schoolil pusthakathine vaayikkunnu. Subject, sthalam, object, verb — Malayalam order dhaan.",
- kanaHeadP:"Japanese-il 46 kana und. Oro kana-um oru sound aanu. Tile thoduka, note kaanuka, kelkkuka.",
+ kanaHeadP:"Hiragana-yilum katakana-yilum 46-46 basic aksharangal undu. Oro aksharavum oru mora (dhvaniyude thaalam) kaanikkunnu. Uchaaranam kaanaanum kelkkaanum tile thoduka.",
  kanaComboP:"Ee cheriya kurikal sound-ine maattum. Malayalam-il ithu illa. Artham maaripovum.",
  kanaPracticeP:"10 chodyangal. Oro utharathinu seshamum Malayalam note varum.",
  particlesH1:"Particles — Malayalam suffixes separate words aayi",
@@ -122,7 +123,7 @@ var STRINGS_ML={
  eCard:'<span class="decision-char" lang="ja">へ e</span><h3>Direction</h3><p>Malayalam: <strong>-ilekku</strong>.</p><ul><li><span lang="ja">がっこうへ いきます</span> — schoolilekku pokunnu</li><li><span lang="ja">にほんへ いきたい</span> — Japanilekku pokanam</li></ul><p class="mini-rule">“Nookki” pokunna. Ezhuthu へ, uchaaranam <strong>e</strong>.</p>',
  deCard:'<span class="decision-char" lang="ja">で de</span><h3>Kriya nadakkunna sthalam</h3><p>Malayalam: <strong>-il</strong> (sthalam). Vazhi aayal <strong>-kondu</strong>.</p><ul><li><span lang="ja">とうきょうで はたらきます</span> — Tokyo-yil pani cheyyunnu</li><li><span lang="ja">バスで いきます</span> — bus-il pokunnu</li></ul><p class="mini-rule">Kriya nadakkunna sthalam. “Bus-il / pen-il” enna vazhiyum.</p>',
  niCallout:'<strong>Remember:</strong> <span lang="ja">に</span> = ethuka / point · <span lang="ja">へ</span> = nookki · <span lang="ja">で</span> = angane cheyyunnu. Malayalam-il: <em>school<u>ilekku</u> pokunnu</em> (ni/e), <em>school<u>il</u> padikkunnu</em> (de).',
- builderP:"Oru scene thiranjedukkuka. Japanese-um Malayalam-um ore order aanu: subject, sthalam, object, verb.",
+ builderP:"Oru scene thiranjedukkuka. Japanese-ilum Malayalam-ilum saadharanayaayi verb avasaanam varum. Japanese particles subject, sthalam, object ennivayude role kaanikkunnu.",
  thLang:"In Malayalam",
  particlePracticeP:"Oro blank-inum sariyaya particle thiranjedukkuka. Notes Malayalam-il aanu.",
  wordsHeadP:"Utharam kaanan card thoduka (romaji + Malayalam artham). “Mark known” ennu mark cheythal review list-il ninnu maarum.",
@@ -133,6 +134,7 @@ var STRINGS_ML={
  practiceHeadP:"Oro round-ilum 10 chodyangal. Oro utharathinu sesham Malayalam note varum.",
  quizVocabSub:"Word → Malayalam meaning",quizKanjiSub:"Kanji → Malayalam meaning",
  settingsP:"Japanese lessons ethu bhashayil vyakhya cheyyanam ennu thiranjedukkuka. Ethu bhasha thiranjedutalum progress maarailla.",
+ scriptNote:"Ippol ee bhashaakalude vyakhyanangal Latin aksharangalil aanu. Japanese kana allenkil kanji-il kaanikkunnu; romaji uchaarana sahaayavum undu.",
  settingsNote:"Innum bhashakal varunnundu. Neengalude bhasha varumbol ivide kaanam.",
  langSearchPh:"Bhashakal theduka…"
 };
@@ -140,12 +142,12 @@ Object.keys(STRINGS_ML).forEach(function(k){if(STRINGS[k])STRINGS[k].ml=STRINGS_
 /* Nepali (Nepglish) strings for the static page text above, keyed the same way */
 var STRINGS_NE={
  brandName:"N5 Nepglish",brandSub:"Japanese Nepali dwara",
- sideNote:"Nepali ra Japanese duwai ma shabd kram eutai ho: karta, karma, kriya. Kriya antya ma aauchha.",
+ sideNote:"Japanese ra Nepali ma praya kriya antyama aauchha. Japanese particles le harek shabdako bhoomika dekhaauchhan, tesaile shabda kram badlina sakchha.",
  topUnitSub:"Nepali dwara",
  heroTitle:'Learn Japanese,<br><span>through Nepali.</span>',
  heroP:"Sabai vyakhya Nepali ma, Angrezi aksharma (Nepglish) chha. Har shabda ma Japanese, usko romaji uchcharan, ra Nepali artha dekhinchha.",
  compareLine:"Ma school ma kitab padhchhu. Karta, thaun, karma, kriya — Nepali kram nai ho.",
- kanaHeadP:"Japanese ma 46 kana chhan. Har kana euta awaz ho. Tile ma thichera note hera ra sunera bujha.",
+ kanaHeadP:"Hiragana ra katakana ma 46-46 mool akshar chhan. Pratyek aksharle euta mora (dhvaniko lay) janauchha. Uchcharan herna ra sunna tile chhannu hos.",
  kanaComboP:"Yee sanah chinha haru le awaz badalchha. Nepali ma yo chhaina. Artha badlinchha.",
  kanaPracticeP:"10 prashna. Har uttar pachhi Nepali note aauchha.",
  particlesH1:"Particles — Nepali postposition haru chhuttai shabda ma",
@@ -163,17 +165,18 @@ var STRINGS_NE={
  eCard:'<span class="decision-char" lang="ja">へ e</span><h3>Direction</h3><p>Nepali: <strong>-tira</strong>.</p><ul><li><span lang="ja">がっこうへ いきます</span> — school tira janchhu</li><li><span lang="ja">にほんへ いきたい</span> — Japan jana chahanchhu</li></ul><p class="mini-rule">“Tira” janchha. Lekhai へ, bolai <strong>e</strong>.</p>',
  deCard:'<span class="decision-char" lang="ja">で de</span><h3>Kaam hune thaun</h3><p>Nepali: <strong>-ma</strong> (thaun). Sadhan bhaye <strong>-le / -bata</strong>.</p><ul><li><span lang="ja">とうきょうで はたらきます</span> — Tokyo ma kaam garchhu</li><li><span lang="ja">バスで いきます</span> — bus ma janchhu</li></ul><p class="mini-rule">Kaam hune thaun. “Bus ma / kalam le” bhane sadhan pani.</p>',
  niCallout:'<strong>Remember:</strong> <span lang="ja">に</span> = pugne thaun / point · <span lang="ja">へ</span> = tira · <span lang="ja">で</span> = tyahi garchhu. Nepali ma: <em>school <u>tira</u> janchhu</em> (ni/e), <em>school <u>ma</u> padhchhu</em> (de).',
- builderP:"Euta drishya channuhos. Japanese ra Nepali duwai ma kram eutai ho: karta, thaun, karma, kriya.",
+ builderP:"Euta drishya chhannu hos. Japanese ra Nepali ma praya kriya antyama aauchha. Japanese particles le karta, thaun ra karmako bhoomika dekhaauchhan.",
  thLang:"In Nepali",
  particlePracticeP:"Har khali thaunko lagi sahi particle channuhos. Note haru Nepali ma chhan.",
  wordsHeadP:"Card ma thichera uttar hernuhos (romaji + Nepali artha). “Mark known” le card review suchi bata hatauchha.",
- kanjiHeadP:"N5 ma lagbhag 103 kanji chhan. Yaha core 74 chhan. Tala ko kanji bata suru garnuhos ra Previous / Next le ek-ek gardai agadi badhnuhos. Khojnuhos, athawa grid ma kunai kanji thichera tyahan januhos — har kanji muni Nepali artha chha.",
+ kanjiHeadP:"Yahaan 74 suruaati kanji padhnuhos. JLPT le nishchit adhikaarik kanji suchi prakashit gardaina, tesaile suchi ra sankhya farak hunchhan. Previous / Next le ek-ek gardai padhnuhos, athawa khojera grid bata kanji chhannu hos.",
  kanjiSearchPh:"Artha (Nepali ya English), uchcharan, athawa shabda khojnu…",
  grammarHeadP:"Har path Nepali ma samjhaieko chha. “Watch out” box ma Nepali sikneko sajha galti haru chhan.",
  phrasesHeadP:"Asli jindagi ka lagi upyogi vakya haru. Har line sunna speaker icon thichnu.hos.",
  practiceHeadP:"Har round ma 10 prashna. Har uttar pachhi Nepali note aauchha.",
  quizVocabSub:"Word → Nepali meaning",quizKanjiSub:"Kanji → Nepali meaning",
  settingsP:"Tapainka Japanese path haru kun bhasha ma samjhaunuhos bhanera channuhos. Jun bhasha chhannubhaye pani progress ustai rahancha.",
+ scriptNote:"Ahile yi bhashaka vyakhya Latin aksharma chhan. Japanese kana wa kanji ma dekhinchha, romaji uchcharanko sahayata sahit.",
  settingsNote:"Arulai bhasha haru aaudai chhan. Tapainko bhasha aayepachi yahi dekhincha.",
  langSearchPh:"Bhasha khojnu…"
 };
@@ -484,7 +487,7 @@ function renderBuilderScene(i){
   var native=L2("Tamil","Hindi","Malayalam","Nepali");
   var html='<div class="panel" style="margin-bottom:1rem"><div class="panel-head"><h3>'+esc(L2(s.title,s.hiTitle,s.mlTitle,s.neTitle))+'</h3><span class="pill" style="font-size:.8rem">'+esc(L2(s.focus,s.hiFocus,s.mlFocus,s.neFocus))+'</span></div>'+
     '<h4 style="margin:.4rem 0 0;color:var(--verm)">Japanese</h4>'+blocksHTML(s.jp,false)+
-    '<h4 style="margin:1rem 0 0;color:var(--indigo)">'+native+' — same order</h4>'+blocksHTML(nativeLine(s,false),true)+
+    '<h4 style="margin:1rem 0 0;color:var(--indigo)">'+native+' — verb usually last</h4>'+blocksHTML(nativeLine(s,false),true)+
     (L2(s.note,s.hiNote,s.mlNote,s.neNote)?'<p class="callout" style="margin-top:1rem">'+esc(L2(s.note,s.hiNote,s.mlNote,s.neNote))+'</p>':'')+'</div>';
   if(s.jp2){
     html+='<div class="panel"><div class="panel-head"><h3>De version</h3></div>'+
@@ -820,7 +823,7 @@ var BUILDER_SENTENCES=[
 {level:"H",tamil:"Naan naalaikku nanban-oda station varai nadappen.",note:"made = varai (until). Noun apram made varum.",tokens:[["わたしは","watashi wa"],["あした","ashita"],["ともだちと","tomodachi to"],["えきまで","eki made"],["あるきます","arukimasu"]]},
 {level:"H",tamil:"Avan daily bus-la palli pakkam poraan.",note:"de (vazhi) + e (dhisai) rendu onnu sentence-la varalam.",tokens:[["かれは","kare wa"],["まいにち","mainichi"],["バスで","basu de"],["がっこうへ","gakkou e"],["いきます","ikimasu"]]},
 {level:"H",tamil:"Naan netru teacher-kitta irundhu Japanese kathukitten.",note:"ni = source / kodukkura aalu. 'Teacher ni' na teacher-kitta irundhu nu artham.",tokens:[["わたしは","watashi wa"],["きのう","kinou"],["せんせいに","sensei ni"],["にほんごを","nihongo o"],["ならいました","naraimashita"]]},
-{level:"H",tamil:"Tokyo Chennai vida romba kulam.",note:"yori = vida (than). zutto = romba / innum adhigama (much).",tokens:[["とうきょうは","Tokyo wa"],["チェンナイより","Chennai yori"],["ずっと","zutto"],["さむいです","samui desu"]]},
+{level:"H",tamil:"Tokyo Chennai vida romba kulira irukku.",note:"yori = vida (than). zutto = romba / innum adhigama (much).",tokens:[["とうきょうは","Tokyo wa"],["チェンナイより","Chennai yori"],["ずっと","zutto"],["さむいです","samui desu"]]},
 {level:"H",tamil:"Avan book padichadhukku apram thoonguraan.",note:"te-form + kara = apram (after doing...). yomu -> yonde -> yonde kara.",tokens:[["かれは","kare wa"],["ほんを","hon o"],["よんでから","yonde kara"],["ねます","nemasu"]]}
 ];
 /* Hindi (Hinglish) versions of the builder sentences above, aligned by index */
@@ -1012,10 +1015,10 @@ function renderBuilderResult(){
    selected language. The same fragment powers the on-page preview, the
    downloadable standalone HTML file, and the print stylesheet. */
 var NOTES_INTRO={
- ta:{title:"N5 Quick Notes — eppadi padikkanum?",html:'<p><strong>1. Word order:</strong> Japanese-layum Tamil-layum order onnudhaan — <strong>subject, object, verb</strong>. Verb eppovum kadasiya varum. <span lang="ja">わたしは ほんを よみます</span> = Naan book-a padikkiren. English order-a copy pannaadhinga.</p><p><strong>2. Golden particle rules:</strong> <span lang="ja">は wa</span> = topic set panradhu. <span lang="ja">が ga</span> = yaar/enthu kelvi oda badhil. <span lang="ja">を o</span> = object (-a). <span lang="ja">に ni</span> = pogum idam / neram (-ku). <span lang="ja">で de</span> = action nadakkum idam (-la) illa vazhi (-aal). Palli-<u>ku</u> poren (ni) vs palli-<u>la</u> padikkiren (de) — indha oru difference-a nyabagam veikkalam.</p><p><strong>3. Study plan:</strong> Modhala kana (46 hiragana + 46 katakana) — sound oda serthu kelunga. Apram particles-a Tamil suffix oda compare pannunga. Daily 10 words flashcards-la, writing practice-la kana trace pannunga, kadasiya grammar lessons-a order-la padichu phrases-a vaaya vittu pesunga. Daily konjam, thodandhu — avlo dhaan secret.</p>'},
- hi:{title:"N5 Quick Notes — kaise padhen?",html:'<p><strong>1. Shabd kram:</strong> Japanese aur Hindi dono mein kram ek hai — <strong>karta, karma, kriya</strong>. Kriya hamesha aakhir mein aati hai. <span lang="ja">わたしは ほんを よみます</span> = Main kitaab padh raha hoon. English kram ki nakal mat karo.</p><p><strong>2. Sunehre particle niyam:</strong> <span lang="ja">は wa</span> = vishaya set karna. <span lang="ja">が ga</span> = kaun/kya sawal ka jawab. <span lang="ja">を o</span> = karma (-ko). <span lang="ja">に ni</span> = jaane ki jagah / samay. <span lang="ja">で de</span> = kaam hone ki jagah (-mein) ya sadhan (-se). School JA raha hoon (ni) vs school MEIN padh raha hoon (de) — bas ye ek farak yaad rakho.</p><p><strong>3. Padhai ki yojana:</strong> Pehle kana (46 hiragana + 46 katakana) — awaz ke saath suno. Phir particles ko Hindi postposition se milao. Roz 10 shabda flashcards mein, writing practice mein kana trace karo, aakhir mein grammar lessons kram se padhkar phrases zor se bolo. Roz thoda, lagatar — bas yahi rahasya hai.</p>'},
+ ta:{title:"N5 Quick Notes — eppadi padikkanum?",html:'<p><strong>1. Word order:</strong> Japanese-ilum Tamil-ilum verb podhuvaaga kadaisiyil varum. Japanese particles peyarchchollin pangai kaattum; adhanaal word order maaralaam. <span lang="ja">わたしは ほんを よみます</span> = Naan oru puththagathai padikkiren. English order-ai appadiye pinpatra vendaam.</p><p><strong>2. Mukkiya particles:</strong> <span lang="ja">は wa</span> = topic. <span lang="ja">が ga</span> = subject-ai kurikkum; puthiya/valiyuruththappatta thagavalil varalaam. <span lang="ja">を o</span> = neradi object. <span lang="ja">に ni</span> = destination, recipient, neram, allathu iruppidam. <span lang="ja">で de</span> = seyal nadakkum idam allathu vazhi. Palli-kku poren (ni) vs palli-yil padikkiren (de).</p><p><strong>3. Study plan:</strong> Hiragana 46 basic kana, katakana 46 basic kana — irandaiyum audio-udan pazhagunga. Apram particles-ai Tamil urubugaludan oppidunga. Dhinamum sila vaarthaigal flashcards-il padichu, kana ezhuthip paarthu, grammar lessons-um phrases-um thodarnthu payirchi seiyunga.</p>'},
+ hi:{title:"N5 Quick Notes — kaise padhen?",html:'<p><strong>1. Shabd kram:</strong> Japanese aur Hindi mein aam taur par kriya aakhir mein aati hai. Japanese particles shabdon ki bhoomika batate hain, isliye kram badal sakta hai. <span lang="ja">わたしは ほんを よみます</span> = Main kitaab padhta/padhti hoon. English kram ko seedha copy na karein.</p><p><strong>2. Zaroori particles:</strong> <span lang="ja">は wa</span> = vishay. <span lang="ja">が ga</span> = subject, khaas taur par nayi ya ubhaari hui jaankari. <span lang="ja">を o</span> = seedha karma. <span lang="ja">に ni</span> = manzil, praaptakarta, samay, ya maujoodgi ki jagah. <span lang="ja">で de</span> = kaam ki jagah ya saadhan. School ja raha hoon (ni) vs school mein padh raha hoon (de).</p><p><strong>3. Padhai ki yojana:</strong> Hiragana ke 46 aur katakana ke 46 mool kana ko audio ke saath seekhein. Phir particles ko Hindi postpositions se milakar dekhein. Roz kuch shabd flashcards se padhein, kana likhein, aur grammar aur phrases ka abhyas karein.</p>'},
  ml:{title:"N5 Quick Notes — engane padikkuka?",html:'<p><strong>1. Vaakku order:</strong> Japanese-ilum Malayalam-ilum order onnu dhaan — <strong>subject, object, verb</strong>. Verb eppozhum avasanam varum. <span lang="ja">わたしは ほんを よみます</span> = Njan pusthakathine vaayikkunnu. English order copy cheyyaalla.</p><p><strong>2. Golden particle rules:</strong> <span lang="ja">は wa</span> = topic set cheyyunnu. <span lang="ja">が ga</span> = aar/enthu chodyathinde utharam. <span lang="ja">を o</span> = object (-ine). <span lang="ja">に ni</span> = pokunna sthalam / neram (-ekku). <span lang="ja">で de</span> = kriya nadakkunna sthalam (-il) illa vazhi (-kondu). School-<u>ilekku</u> pokunnu (ni) vs school-<u>il</u> padikkunnu (de) — ee oru vyathyasam orkkuka.</p><p><strong>3. Padana plan:</strong> Aadyam kana (46 hiragana + 46 katakana) — soundodu kelkka. Pinnidu particles-ine Malayalam suffix-umayi thulana cheyyuka. Dhinamum 10 vaakkukal flashcards-il, writing practice-il kana trace cheyyuka, avasanam grammar lessons order-il vaayichu phrases urathu parayuka. Dhinamum koncham, thudarchayodu — athra dhaan rahasyam.</p>'},
- ne:{title:"N5 Quick Notes — kasari padhne?",html:'<p><strong>1. Shabd kram:</strong> Japanese ra Nepali duwai ma kram eutai ho — <strong>karta, karma, kriya</strong>. Kriya sadai antya ma aauchha. <span lang="ja">わたしは ほんを よみます</span> = Ma kitab padhchhu. Angrezi kram ko sarna nagarnuhos.</p><p><strong>2. Sunine particle niyam haru:</strong> <span lang="ja">は wa</span> = vishaya set garnu. <span lang="ja">が ga</span> = ko/ke prashnako uttar. <span lang="ja">を o</span> = karma (-lai). <span lang="ja">に ni</span> = jaane thaun / samaya. <span lang="ja">で de</span> = kaam hune thaun (-ma) athawa sadhan (-le). School JANCHHU (ni) vs school MA padhchhu (de) — yati euta farak samjhanuhos.</p><p><strong>3. Padhai yojana:</strong> Pahile kana (46 hiragana + 46 katakana) — awaz sanga sunnuhos. Pachhi particle harulai Nepali postposition sanga milaunuhos. Dainik 10 shabda flashcards ma, writing practice ma kana trace garnuhos, antyama grammar path haru kram ma padhera phrases charko bolnuhos. Dainik alikati, lagatar — yati nai rahasya ho.</p>'}
+ ne:{title:"N5 Quick Notes — kasari padhne?",html:'<p><strong>1. Shabd kram:</strong> Japanese ra Nepali ma praya kriya antyama aauchha. Japanese particles le shabdako bhoomika dekhaauchhan, tesaile kram badlina sakchha. <span lang="ja">わたしは ほんを よみます</span> = Ma kitab padhchhu. Angrezi kram sidha copy nagarnuhos.</p><p><strong>2. Mukhiya particles:</strong> <span lang="ja">は wa</span> = vishaya. <span lang="ja">が ga</span> = karta, khas gari naya wa jod diyeko jankari. <span lang="ja">を o</span> = sidha karma. <span lang="ja">に ni</span> = gantavya, praptakarta, samaya, athawa astitwako thaun. <span lang="ja">で de</span> = kaam hune thaun wa sadhan. School janchhu (ni) vs schoolma padhchhu (de).</p><p><strong>3. Padhai yojana:</strong> Hiragana ka 46 ra katakana ka 46 mool kana audio sanga siknuhos. Tespachhi particles lai Nepali postposition sanga tulana garnuhos. Dainik kehi shabda flashcards bata padhnuhos, kana lekhne abhyas garnuhos, ra grammar ra phrases ko abhyas garnuhos.</p>'}
 };
 function notesFragment(){
   var lang=LANG(),e=langEntry(lang),intro=NOTES_INTRO[lang]||NOTES_INTRO.ta;

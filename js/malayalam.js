@@ -130,9 +130,9 @@
       ex: ["Ithu pusthakamanu nookku.", "Naaley holiday aanu nookku."]
     },
     shika: {
-      manglish: "'Maathrame' ennu Malayalam-il parayum. Japanese-il shika + negative verb combo: 'yasai shika tabemasen' = pacchakkari mathrame kazhikku (vera kazhikkanilla) enna artham.",
+      manglish: "'Mathram' ennu parayum. Japanese-il shika-kku koode negative verb varum: 'yasai shika tabemasen' = pachakkari maathram kazhikkum, matt onnum kazhikkilla enna artham.",
       malayalam: "Malayalam-il 'pacchakkari mathrame kazhikku' enna negative feeling. Japanese grammar-il negative nirthyamanu.",
-      mistake: "Positive verb koode shika idalla. Shika varumbol verb negative dhaan ('tabemasen', 'arimasen').",
+      mistake: "Shika-kku negative verb/predicate venam. 'Yasai shika tabemasen' ennaal 'pachakkari maathram kazhikkum' aanu; 'pachakkari kazhikkilla' alla.",
       ex: ["Njan pacchakkari mathrame kazhikkum (vera kazhikkanilla)."]
     }
   };
