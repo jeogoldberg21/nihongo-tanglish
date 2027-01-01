@@ -184,7 +184,7 @@
     "Shubharaathri, nannaayi uranguka", "Nandri (casual)", "Valare nandri (polite)",
     "Kshamikkuka / koncham kettukolka", "Dayavayi (request-il)", "Athe / shari", "Alla",
     "Kaanam, bye", "Bhojanathinu munne parayunnathu", "Kazhichathinu sesham nandri",
-    "Njan", "Neengan (romba upayogikkalla — peru upayogikkuka)", "Avan", "Aval",
+    "Njan", "Ningal (adhikam upayogikkalla — peru upayogikkuka)", "Avan", "Aval",
     "Adhyaapak / teacher", "Vidyarthi", "Snehithan", "Company-il pani cheyyunnavan",
     "Japan kaaran", "Shri / mariyaada suffix — Tanaka-san",
     "Onnu", "Randu", "Moonu", "Naalu", "Anju", "Aaru", "Ezhu", "Ettu", "Onpathu", "Pathu",
@@ -193,8 +193,8 @@
     "Thingal", "Chovva", "Budhan", "Vyazhan", "Velli", "Shani", "Njaayar",
     "Kudumbam", "Ente appa (swantham appakkulla humble vaakku)", "Ente amma",
     "Neengalude appa / appa maryadayodu", "Neengalude amma", "Ente annan", "Ente chechi",
-    "Ente thambi", "Ente thangachi", "Kuzhanda", "Thala", "Kannu", "Chevi",
-    "Mookku / poovu (context nookku)", "Vaayi", "Kai", "Kaal", "Viral",
+    "Ente thambi", "Ente thangachi", "Kutti", "Thala", "Kannu", "Chevi",
+    "Mookku", "Vaayi", "Kai", "Kaal", "Viral",
     "Choru / bhojanam", "Sushi", "Unagi meen (Japan special)", "Ramen noodle soup",
     "Curry (sambar pole style)", "Vellam", "Chaaya / green tea", "Coffee",
     "Pasu irachi (beef)", "Panni irachi (pork)", "Kozhi irachi (chicken)", "Mutta",
@@ -215,7 +215,7 @@
     "Kuzhappamilla / ok", "Enikku ishtam", "Enikku ishtamilla",
     "Nannaayi cheyyunnathu (skill)", "Nannaayi cheyyan ariyaathu",
     "Kaalavaastha", "Mazha", "Manju", "Kaattu", "Kadal", "Mala", "Aaru", "Aakaasham", "Megham",
-    "Sooryan", "Chandran", "Poovu", "Maram", "Vasantha ritu", "Vekka ritu", "Ila kozhiyunna ritu", "Kulir kaalam",
+    "Sooryan", "Chandran", "Poovu", "Maram", "Vasantha ritu", "Venal kaalam", "Ila kozhiyunna ritu", "Kulir kaalam",
     "Pariksha / test", "Pariksha (JLPT)", "Pani / joli", "Vaakku / bhasha", "Japanese bhasha",
     "English bhasha", "Oru vaakku (vocab)", "Pen", "Pencil", "Notebook"
   ];
@@ -291,7 +291,7 @@
      "Kazhikkaan thudangunnu — nandri bhavathodu.", "Bhojanam super. Valare tasty!"],
     ["Kshamikkuka, station evide aanu?", "Avide aanu (dooram).", "Tokyo vare ethra charge?",
      "Aayiram yen (1000 yen).", "Valare nandri."],
-    ["Ithu ethra vila?", "Moonu nooru yen.", "Koncham vila adhikam aanu?",
+    ["Ithu ethra vila?", "Munnooru yen.", "Koncham vila adhikam aanu?",
      "Koncham kurachu tharam nookku.", "Appol, ithu tharuka.", "Valare nandri."],
     ["Suprabhatham. Nalla kaalam allae?", "Athe, appole dhaan.", "Kshamikkuka, koncham kettukolka.",
      "Kuzhappamilla nookku, ok.", "Valare nandri. Enikku Japanese ishtam aanu."]

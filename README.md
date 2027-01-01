@@ -8,22 +8,24 @@
 
 ![N5 Tanglish home page](assets/screenshot.png)
 
-Learn **JLPT N5 Japanese through Tamil** — with an English UI, but every explanation in spoken Tamil written in English letters (Tanglish), the way Tamil speakers actually talk.
+Learn **JLPT N5 Japanese through Tamil, Hindi, Malayalam, or Nepali** — with an English UI, and every explanation in the learner language written in Latin letters (Tanglish, Hinglish, Manglish, Nepglish). You can switch languages anytime in **Settings** while keeping the same progress.
 
-Tamil and Japanese share the same word order (subject → object → verb), so this app teaches Japanese *by comparison with Tamil*: particles are explained as Tamil suffixes (`-ku`, `-ah`, `-oda`), sounds that don't exist in Tamil get special callouts, and every grammar lesson has a “Watch out” box for mistakes Tamil learners commonly make.
+Japanese shares a verb-final sentence pattern with these languages, so this app teaches Japanese *by comparison*: particles are explained as familiar suffixes/postpositions (`-ku`, `-ah`, `-oda` in Tamil; `-ko`, `-mein`, `-ki` in Hindi, etc.), unfamiliar sounds get special callouts, and every grammar lesson has a “Watch out” box for common learner mistakes.
 
 ## Features
 
-- **Particles (Tamil vs Japanese)** — all 16 N5 particles explained through Tamil suffixes, plus:
+- **Particles** — all 16 N5 particles explained through your chosen language's suffixes/postpositions, plus:
   - `wa` vs `ga` and `ni` / `e` / `de` confusion guides
-  - an interactive sentence builder showing Japanese and Tamil word order side by side
+  - an interactive sentence builder showing Japanese and learner-language word order side by side
   - a cheat-sheet table and a dedicated particle quiz
-- **Kana** — all 46 hiragana + 46 katakana with Tanglish pronunciation notes, dakuten/combo sounds, and audio
+- **Kana** — all 46 hiragana + 46 katakana with pronunciation notes, dakuten/combo sounds, and audio
 - **Words & flashcards** — 186 core N5 words in 11 themes; flip cards, listen, shuffle, mark known
-- **Kanji** — 74 core kanji with the Tamil meaning under every tile, search by meaning/reading/word, and a Jisho/WaniKani-style entry: JLPT badge, topic, stroke count, reading pills (kun/on-yomi when online data loads), example word with Tamil gloss, and a link to the stroke-order animation on Jisho
-- **Grammar** — 11 lessons explained in Tanglish with examples and Tamil-learner mistake warnings
+- **Kanji** — 74 core kanji with learner-language meanings under every tile, search by meaning/reading/word, and a Jisho/WaniKani-style entry: JLPT badge, topic, stroke count, reading pills (kun/on-yomi when online data loads), example word with localized gloss, and a link to the stroke-order animation on Jisho
+- **Grammar** — 11 lessons explained in your chosen language with examples and common mistake warnings
 - **Phrases** — 5 real-life dialogues (self-introduction, restaurant, train, shopping, everyday talk) with audio
-- **Practice** — 10-question quizzes (Kana, Particles, Words, Kanji, Mixed) with a Tamil note after every answer, plus a **Sentence Builder** tile game (Easy/Medium/Hard) where you tap Japanese tiles into order to match a Tamil sentence
+- **Practice** — 10-question quizzes (Kana, Particles, Words, Kanji, Mixed) with a note after every answer, a **Sentence Builder** tile game (Easy/Medium/Hard), and offline **Writing** practice (trace hiragana, katakana, and kanji on canvas)
+- **Study notes** — complete N5 notes generated from the lessons in your chosen language; download as a single offline HTML file or print / save as PDF
+- **Settings** — switch between Tamil (Tanglish), Hindi (Hinglish), Malayalam (Manglish), and Nepali (Nepglish) without losing progress
 - **Progress** — XP, day streak, words known and lesson completion, saved locally in your browser (no account)
 
 ## Run it
@@ -44,16 +46,19 @@ Sound note: pronunciation uses your device's Japanese voice if installed, otherw
 ## Project structure
 
 ```
-index.html      page shell + section layout
-css/styles.css  all styling
-js/data.js      ALL learning content (kana, particles, words, kanji, grammar, phrases)
-js/app.js       app logic: navigation, flashcards, quizzes, audio, progress
-assets/         screenshot used in this README
+index.html         page shell + section layout
+css/styles.css     all styling
+js/data.js         base Tamil (Tanglish) learning content (kana, particles, words, kanji, grammar, phrases)
+js/hindi.js        Hindi (Hinglish) language layer
+js/malayalam.js    Malayalam (Manglish) language layer
+js/nepali.js       Nepali (Nepglish) language layer
+js/app.js          app logic: navigation, i18n, flashcards, quizzes, sentence builder, writing practice, notes, audio, progress
+assets/            screenshot used in this README
 ```
 
 ## Customizing content
 
-Everything is data-driven. To add words, edit `vocabRaw` in `js/data.js` — each entry is `[theme, japanese, romaji, english, tamil, ...]`. Kanji live in `kanjiRaw` (`[kanji, english, tamil, reading, example, example romaji, example english]`), particles and grammar are plain objects with Tanglish/Tamil explanation fields. No UI changes needed.
+Everything is data-driven. To add words, edit `vocabRaw` in `js/data.js` — each entry is `[theme, japanese, romaji, english, tamil, ...]`. Kanji live in `kanjiRaw` (`[kanji, english, tamil, reading, example, example romaji, example english]`), and particles/grammar are plain objects with explanation fields. Keep `js/hindi.js`, `js/malayalam.js`, and `js/nepali.js` aligned by index/id when adding or reordering entries. No UI changes needed.
 
 ## Tech
 

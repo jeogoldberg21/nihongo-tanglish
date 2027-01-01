@@ -5,7 +5,7 @@ var $ = function(s,el){return (el||document).querySelector(s);};
 var $$ = function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s));};
 function shuffle(a){var x=a.slice();for(var i=x.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=x[i];x[i]=x[j];x[j]=t;}return x;}
 function pick(arr,n){return shuffle(arr).slice(0,n);}
-function esc(s){return String(s==null?"":s);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function truncate(s,n){s=String(s||"");return s.length>n?s.slice(0,n-3)+"…":s;}
 
 /* XP, streak, therindha sollukkal, mudindha paadangal, quiz best — indha device-il save aagum */
@@ -62,8 +62,8 @@ var STRINGS={
  topUnitSub:{ta:"through Tamil",hi:"Hindi ke dwara"},
  heroTitle:{ta:'Learn Japanese,<br><span>through Tamil.</span>',hi:'Learn Japanese,<br><span>through Hindi.</span>'},
  heroP:{ta:"All explanations are in Tamil written in English letters (Tanglish). Every word shows Japanese, its pronunciation in romaji, and the Tamil meaning.",hi:"Saari vyakhya Hindi mein, Roman aksharon mein (Hinglish) di gayi hai. Har shabd mein Japanese, uska romaji uchcharan, aur Hindi arth dikhega."},
- compareLine:{ta:"Naan palli-la book-ah padikkiren. Subject, idam, object, verb — Tamil order dhaan.",hi:"Main school mein kitaab padh raha hoon. Subject, jagah, object, verb — Hindi order hi hai."},
- kanaHeadP:{ta:"Hiragana aur katakana mein 46-46 basic akshar hote hain. Har akshar ek mora (dhvani ki lay) dikhata hai. Uchcharan dekhne aur sunne ke liye tile chuno.",hi:"Hiragana aur katakana mein 46-46 mool akshar hote hain. Har akshar ek mora (dhvani ki lay) dikhata hai. Uchcharan dekhne aur sunne ke liye tile chunein."},
+ compareLine:{ta:"Naan palli-la book-ah padikkiren. Both sentences put the verb at the end; Japanese particles show each word’s role.",hi:"Main school mein kitaab padh raha hoon. Subject, jagah, object, verb — Hindi order hi hai."},
+ kanaHeadP:{ta:"Hiragana and katakana each have 46 basic characters. Each represents a mora (a beat of sound). Tap a tile to see a pronunciation note and hear it.",hi:"Hiragana aur katakana mein 46-46 mool akshar hote hain. Har akshar ek mora (dhvani ki lay) dikhata hai. Uchcharan dekhne aur sunne ke liye tile chunein."},
  kanaComboP:{ta:"Indha chinna kurigal sound-a maattrum. Tamil-la idhu illa. Artham maaridum.",hi:"Ye chhote nishaan awaz badal dete hain. Hindi mein ye nahi hota. Arth badal jayega."},
  kanaPracticeP:{ta:"10 questions. A Tamil note appears after each answer.",hi:"10 sawal. Har jawab ke baad Hindi note aayega."},
  particlesH1:{ta:"Particles — Tamil suffixes as separate words",hi:"Particles — Hindi postpositions as separate words"},
@@ -127,7 +127,7 @@ var STRINGS_ML={
  thLang:"In Malayalam",
  particlePracticeP:"Oro blank-inum sariyaya particle thiranjedukkuka. Notes Malayalam-il aanu.",
  wordsHeadP:"Utharam kaanan card thoduka (romaji + Malayalam artham). “Mark known” ennu mark cheythal review list-il ninnu maarum.",
- kanjiHeadP:"N5-il lagbhagam 103 kanji und. Ivide core 74 aanu. Kezhile kanjiyil ninnu thudangi Previous / Next upayogichu oronnayi munneruka. Search cheyyuka, illa grid-il ethum kanjiyum thodi jump cheyyuka — oro kanjiyudeyum keezhe Malayalam artham und.",
+ kanjiHeadP:"Ivide 74 thudakka kanji padikkuka. JLPT oru nischithamaya aadhikaarika kanji pattika prasidheekarikkunnilla, athinaal pattikayum ennavum maarum. Previous / Next upayogichu oronnayi padikkuka, allenkil search cheythu grid-il kanji thoduka. Oro kanjiyudeyum keezhe Malayalam artham und.",
  kanjiSearchPh:"Artham (Malayalam illa English), uchaaranam, illa vaakku upayogichu theduka…",
  grammarHeadP:"Oro lesson-um Malayalam-il vyakhya cheythirikkunnu. “Watch out” box Malayalam learnersinte podhu thettukale kurichu parayunnu.",
  phrasesHeadP:"Yathartha jeevithathinu upayogikkuna vaakukal. Oro line-um kelkkaan speaker icon thoduka.",
@@ -172,7 +172,7 @@ var STRINGS_NE={
  kanjiHeadP:"Yahaan 74 suruaati kanji padhnuhos. JLPT le nishchit adhikaarik kanji suchi prakashit gardaina, tesaile suchi ra sankhya farak hunchhan. Previous / Next le ek-ek gardai padhnuhos, athawa khojera grid bata kanji chhannu hos.",
  kanjiSearchPh:"Artha (Nepali ya English), uchcharan, athawa shabda khojnu…",
  grammarHeadP:"Har path Nepali ma samjhaieko chha. “Watch out” box ma Nepali sikneko sajha galti haru chhan.",
- phrasesHeadP:"Asli jindagi ka lagi upyogi vakya haru. Har line sunna speaker icon thichnu.hos.",
+ phrasesHeadP:"Asli jindagi ka lagi upyogi vakya haru. Har line sunna speaker icon thichnuhos.",
  practiceHeadP:"Har round ma 10 prashna. Har uttar pachhi Nepali note aauchha.",
  quizVocabSub:"Word → Nepali meaning",quizKanjiSub:"Kanji → Nepali meaning",
  settingsP:"Tapainka Japanese path haru kun bhasha ma samjhaunuhos bhanera channuhos. Jun bhasha chhannubhaye pani progress ustai rahancha.",
@@ -239,10 +239,13 @@ function renderBadges(){
   if(st)st.textContent=state.streak+" day streak";
 }
 function addXP(n,quiet){state.xp+=n;save();renderBadges();if(!quiet)toast("+"+n+" XP");}
+function localDateKey(d){
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+}
 function updateStreak(){
-  var today=new Date();var t=today.toISOString().slice(0,10);
+  var today=new Date();var t=localDateKey(today);
   if(state.lastDay!==t){
-    var y=new Date(today);y.setDate(y.getDate()-1);var ys=y.toISOString().slice(0,10);
+    var y=new Date(today.getFullYear(),today.getMonth(),today.getDate()-1);var ys=localDateKey(y);
     state.streak=(state.lastDay===ys)?(state.streak||0)+1:1;
     state.lastDay=t;save();
   }
@@ -269,12 +272,20 @@ function googleTTS(text){
 function loadVoices(){
   return new Promise(function(resolve){
     if(!("speechSynthesis" in window)){resolve([]);return;}
-    var v=window.speechSynthesis.getVoices();
+    var synth=window.speechSynthesis;
+    var v=synth.getVoices();
     if(v.length){resolve(v);return;}
-    var done=false;
-    var finish=function(){if(!done){done=true;resolve(window.speechSynthesis.getVoices());}};
-    try{window.speechSynthesis.onvoiceschanged=finish;}catch(e){}
-    setTimeout(finish,1200);
+    var done=false,timer=null;
+    var finish=function(){
+      if(done)return;done=true;
+      clearTimeout(timer);
+      if(synth.removeEventListener){try{synth.removeEventListener("voiceschanged",finish);}catch(e){}}
+      else if(synth.onvoiceschanged===finish){try{synth.onvoiceschanged=null;}catch(e){}}
+      resolve(synth.getVoices());
+    };
+    if(synth.addEventListener){try{synth.addEventListener("voiceschanged",finish);}catch(e){}}
+    else{try{synth.onvoiceschanged=finish;}catch(e){}}
+    timer=setTimeout(finish,1200);
   });
 }
 function speak(text){
@@ -316,7 +327,7 @@ document.addEventListener("click",function(e){
 
 /* ---------- thodakkam ---------- */
 function seenCount(arr){return (arr||[]).length;}
-function pctOf(arr,total){return total?Math.round((arr||[]).length/total*100):0;}
+function pctOf(arr,total){return total?Math.min(100,Math.round((arr||[]).length/total*100)):0;}
 function bestQuizPct(){
   var keys=Object.keys(state.quizBest||{});if(!keys.length)return 0;
   return Math.max.apply(null,keys.map(function(k){return state.quizBest[k];}));
@@ -498,8 +509,7 @@ function renderBuilderScene(i){
 }
 
 /* ---------- sollukkal / flashcards ---------- */
-var THEME_LABELS={};
-function themeLabel(t){return THEME_LABELS[t]||t;}
+function themeLabel(t){return t;}
 var fcTheme="All",fcList=[],fcIndex=0,fcFlipped=false;
 function themes(){var seen=[],out=["All"];D.vocab.forEach(function(v){if(seen.indexOf(v.theme)<0){seen.push(v.theme);out.push(v.theme);}});return out;}
 function filteredVocab(){return fcTheme==="All"?D.vocab.slice():D.vocab.filter(function(v){return v.theme===fcTheme;});}
@@ -562,10 +572,10 @@ var KANJI_GROUPS={
   "Time & numbers":["日","月","週","時間","分","今","明日","昨日","今日","何"],
   "Nature":["火","水","木","土","山","川","田","天","雨","雪","空","電"],
   "People & family":["人","男","女","子","父","母","兄","弟","姉","妹","友","私","誰"],
-  "Body":["手","足","目","耳","口","力"],
+  "Body":["手","足","目","耳","口"],
   "Actions (verbs)":["見","聞","読","書","行","来","帰","食","飲","買","売","働","休","会","話","習"],
   "Places & things":["車","駅","店","家","部屋","会社"],
-  "Study & concepts":["学","生","語","国","大","小","中","高","安","新","古","金","字"]
+  "Study & concepts":["学","生","語","国","大","小","中","高","安","新","古","金"]
 };
 function kanjiCat(k){
   for(var label in KANJI_GROUPS){if(KANJI_GROUPS[label].indexOf(k.ch)>=0)return label;}
@@ -609,19 +619,37 @@ function renderKanji(){
   selectKanji(currentKanjiId,true);
 }
 var kanjiMetaCache={};
+var KANJI_EX_GLOSS={
+  "日本":{ta:"Japan",hi:"Japan",ml:"Japan",ne:"Japan"},
+  "ひ":{ta:"Neruppu",hi:"Aag",ml:"Thee",ne:"Aago"},
+  "おかね":{ta:"Panam",hi:"Paisa",ml:"Panam",ne:"Paisa"},
+  "つち":{ta:"Mannu",hi:"Mitti",ml:"Mannu",ne:"Mato"},
+  "たんぼ":{ta:"Vayal",hi:"Dhaan ka khet",ml:"Nelavayal",ne:"Dhan khet"},
+  "にほん":{ta:"Japan",hi:"Japan",ml:"Japan",ne:"Japan"},
+  "おとこ":{ta:"Aan",hi:"Aadmi",ml:"Purushan",ne:"Purush"},
+  "おんな":{ta:"Penn",hi:"Aurat",ml:"Sthree",ne:"Mahila"},
+  "へやの なか":{ta:"Room-kulla",hi:"Kamre ke andar",ml:"Muriyude ullil",ne:"Kotha bhitra"},
+  "まいしゅう":{ta:"Ovvoru vaaramum",hi:"Har hafte",ml:"Ella vaaravum",ne:"Harek hafta"},
+  "じかん":{ta:"Neram",hi:"Samay",ml:"Samayam",ne:"Samaya"},
+  "なん":{ta:"Enna",hi:"Kya",ml:"Entha",ne:"Ke"},
+  "だれ":{ta:"Yaaru",hi:"Kaun",ml:"Aar",ne:"Ko"},
+  "ならう":{ta:"Kathukkuradhu",hi:"Seekhna",ml:"Kathukolkkuka",ne:"Siknu"},
+  "みせ":{ta:"Kadai",hi:"Dukaan",ml:"Kadappuram",ne:"Pasal"}
+};
 function exampleTamilGloss(k){
   for(var i=0;i<D.vocab.length;i++){if(D.vocab[i].jp===k.exJp)return glossOf(D.vocab[i]);}
+  if(KANJI_EX_GLOSS[k.exJp])return glossOf(KANJI_EX_GLOSS[k.exJp]);
   return k.exEn;
 }
 function loadKanjiMeta(k,cb){
   if(k.ch.length!==1){cb(null);return;}
-  if(kanjiMetaCache[k.ch]){cb(kanjiMetaCache[k.ch]);return;}
+  if(Object.prototype.hasOwnProperty.call(kanjiMetaCache,k.ch)){cb(kanjiMetaCache[k.ch]);return;}
   try{
     fetch("https://kanjiapi.dev/v1/kanji/"+encodeURIComponent(k.ch))
       .then(function(r){return r.ok?r.json():null;})
       .then(function(j){kanjiMetaCache[k.ch]=j;cb(j);})
-      .catch(function(){cb(null);});
-  }catch(e){cb(null);}
+      .catch(function(){kanjiMetaCache[k.ch]=null;cb(null);});
+  }catch(e){kanjiMetaCache[k.ch]=null;cb(null);}
 }
 function selectKanji(id,silent){
   currentKanjiId=id;
@@ -700,11 +728,10 @@ function renderGrammar(){
 }
 
 /* ---------- vaarththaigal ---------- */
-var PHRASE_LABELS={};
 var currentPhrase=null;
 function renderPhraseTabs(){
   var box=$("#phraseTabs");if(!box)return;
-  box.innerHTML=D.phrases.map(function(s){return '<button data-phrase="'+esc(s.id)+'" class="'+(s.id===currentPhrase?"active":"")+'">'+esc(PHRASE_LABELS[s.id]||s.title)+'</button>';}).join("");
+  box.innerHTML=D.phrases.map(function(s){return '<button data-phrase="'+esc(s.id)+'" class="'+(s.id===currentPhrase?"active":"")+'">'+esc(s.title)+'</button>';}).join("");
   $$("[data-phrase]",box).forEach(function(b){b.addEventListener("click",function(){renderPhrases(b.getAttribute("data-phrase"));});});
 }
 function renderPhrases(id){
@@ -712,7 +739,7 @@ function renderPhrases(id){
   if((state.visitedPhrases||[]).indexOf(currentPhrase)<0){state.visitedPhrases.push(currentPhrase);save();}
   renderPhraseTabs();
   var s=null;D.phrases.forEach(function(x){if(x.id===currentPhrase)s=x;});if(!s)return;
-  $("#phraseBody").innerHTML='<p class="muted" style="font-weight:700;margin-bottom:.9rem">'+esc(PHRASE_LABELS[s.id]||s.title)+'</p>'+
+  $("#phraseBody").innerHTML='<p class="muted" style="font-weight:700;margin-bottom:.9rem">'+esc(s.title)+'</p>'+
    s.lines.map(function(l){
      return '<div class="phrase-line'+(l.who==="B"?" b":"")+'"><span class="who">'+esc(l.who)+'</span>'+
      '<div><div class="phrase-jp" lang="ja">'+esc(l.jp)+'</div><div class="phrase-ro">'+esc(l.ro)+'</div><div class="phrase-ta">'+esc(glossOf(l))+'</div></div>'+
@@ -901,7 +928,7 @@ function sbShuffleTiles(n){
 }
 function renderBuilderHome(){
   var body=document.getElementById("builderGameBody");if(!body)return;
-  body.innerHTML='<p class="muted">'+L2("Read the Tamil sentence, then tap the Japanese tiles in the correct order. Tap a placed tile to send it back.","Hindi sentence padho, phir Japanese tiles ko sahi order mein dabao. Rakha hua tile wapas bhejne ke liye uspar tap karo.","Malayalam vaakku vaayichu, pinnidu Japanese tiles sariyaya order-il thoduka. Vecha tile thirichu ayakkanaan athil thoduka.","Nepali vakya padhnuhos, ani Japanese tiles sahi kram ma thichnu.hos. Rakheko tile farkauna tyas ma thichnu.hos.")+'</p>'+
+  body.innerHTML='<p class="muted">'+L2("Read the Tamil sentence, then tap the Japanese tiles in the correct order. Tap a placed tile to send it back.","Hindi sentence padho, phir Japanese tiles ko sahi order mein dabao. Rakha hua tile wapas bhejne ke liye uspar tap karo.","Malayalam vaakku vaayichu, pinnidu Japanese tiles sariyaya order-il thoduka. Vecha tile thirichu ayakkanaan athil thoduka.","Nepali vakya padhnuhos, ani Japanese tiles sahi kram ma thichnuhos. Rakheko tile farkauna tyas ma thichnuhos.")+'</p>'+
   '<div class="sb-levels">'+
   '<button class="btn btn-ghost" data-sb-level="E">Easy<small style="display:block;font-weight:600;color:var(--muted)">2–3 tiles · 6 sentences</small></button>'+
   '<button class="btn btn-ghost" data-sb-level="M">Medium<small style="display:block;font-weight:600;color:var(--muted)">4 tiles · 6 sentences</small></button>'+
@@ -1067,7 +1094,7 @@ function renderNotes(){
 function downloadNotes(){
   var e=langEntry(LANG());
   var css="body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#17202b;margin:24px;line-height:1.55;max-width:920px}h1{font-size:2rem}h2.subhead{font-size:1.5rem;margin:2rem 0 .8rem;border-bottom:2px solid #e6ddcb;padding-bottom:.3rem}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{border:1px solid #d8cbb0;padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:#f3eee3}.jp{font-family:'Noto Sans JP','Yu Gothic',sans-serif;font-weight:700}.ro{color:#2e4c96;font-weight:800}.notes-intro{border:2px solid #e6ddcb;border-radius:16px;padding:1rem 1.2rem;margin-bottom:2rem}.notes-sec{margin:2rem 0}@media print{body{margin:12px}}";
-  var doc='<!doctype html><html lang="'+LANG()+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>N5 Study Notes — '+(e?e.name:"Tamil")+'</title><style>'+css+'</style></head><body><h1>N5 Study Notes'+(e?' — '+esc(e.name):'')+'</h1>'+notesFragment()+'</body></html>';
+  var doc='<!doctype html><html lang="'+esc(LANG())+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>N5 Study Notes — '+esc(e?e.name:"Tamil")+'</title><style>'+css+'</style></head><body><h1>N5 Study Notes'+(e?' — '+esc(e.name):'')+'</h1>'+notesFragment()+'</body></html>';
   var blob=new Blob([doc],{type:"text/html;charset=utf-8"});
   var a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
@@ -1084,13 +1111,13 @@ function downloadNotes(){
    so no stroke-order dataset is needed and it works fully offline. */
 var WRITE_SIZE=360,WRITE_FONT='240px "Noto Sans JP",sans-serif';
 var WSTR={
- ta:{intro:"Guide character mela ezhudhi pazhagunga. Konjam nerathukku appuram guide-a maraichu, ninaivil irundhu ezhudha try pannunga!",check:"Check",clear:"Clear",next:"Next character",hide:"Guide-a marai",show:"Guide-a kaattu",trace:"Indha character-a trace pannunga:",pass:"Super! Character nalla cover aayiduchu.",again:"Konjam ink miss aagudhu — guide oda lines mela meendum ezhudhunga.",resultUnit:"characters correct.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"},
- hi:{intro:"Guide akshar par likhkar abhyas karo. Thodi der baad guide chhupakar, yaad se likhne ki koshish karo!",check:"Check",clear:"Saaf karo",next:"Agla akshar",hide:"Guide chhupao",show:"Guide dikhao",trace:"Is akshar ko trace karo:",pass:"Badhai ho! Akshar achhi tarah cover ho gaya.",again:"Thodi siyan miss hai — guide ki rekhao par dobara likho.",resultUnit:"akshar sahi hue.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"},
- ml:{intro:"Guide aksharam mela ezhuthi parichayikkuka. Kurach nerathinu sesham guide maraachu, ormathil ninnu ezhuthaan prayathikkuka!",check:"Check cheyyuka",clear:"Maaykkuka",next:"Adutha aksharam",hide:"Guide maraikkuka",show:"Guide kaanikkuka",trace:"Ee aksharathine trace cheyyuka:",pass:"Adipoli! Aksharam nannaayi cover aayi.",again:"Koncham ink kandilla — guide lines mela veendum ezhuthuka.",resultUnit:"aksharangal shariyaayi.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"},
- ne:{intro:"Guide akshar maathi lekhera abhyas garnuhos. Alikati pachhi guide lukaera, samjhana bata lekhna prayas garnuhos!",check:"Check garnuhos",clear:"Saaf garnuhos",next:"Arko akshar",hide:"Guide lukaunuhos",show:"Guide dekhaunuhos",trace:"Yo akshar lai trace garnuhos:",pass:"Ramro! Akshar ramrari cover bhayo.",again:"Ali ink chhuto chha — guide ka rekha maathi feri lekhnuhos.",resultUnit:"akshar haru sahi bhae.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"}
+ ta:{intro:"Guide character mela ezhudhi pazhagunga. Konjam nerathukku appuram guide-a maraichu, ninaivil irundhu ezhudha try pannunga!",check:"Check",clear:"Clear",next:"Next character",seeResult:"Result paaru",hide:"Guide-a marai",show:"Guide-a kaattu",trace:"Indha character-a trace pannunga:",pass:"Super! Character nalla cover aayiduchu.",again:"Konjam ink miss aagudhu — guide oda lines mela meendum ezhudhunga.",tooMuch:"Guide-kku veliyila romba ink irukku — clear pannittu guide lines mela mattum trace pannunga.",resultUnit:"characters correct.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"},
+ hi:{intro:"Guide akshar par likhkar abhyas karo. Thodi der baad guide chhupakar, yaad se likhne ki koshish karo!",check:"Check",clear:"Saaf karo",next:"Agla akshar",seeResult:"Result dekho",hide:"Guide chhupao",show:"Guide dikhao",trace:"Is akshar ko trace karo:",pass:"Badhai ho! Akshar achhi tarah cover ho gaya.",again:"Thodi syahi miss hai — guide ki rekhao par dobara likho.",tooMuch:"Guide ke bahar bahut zyada ink hai — saaf karke sirf guide lines par trace karo.",resultUnit:"akshar sahi hue.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"},
+ ml:{intro:"Guide aksharam mela ezhuthi parichayikkuka. Kurach nerathinu sesham guide maraachu, ormathil ninnu ezhuthaan prayathikkuka!",check:"Check cheyyuka",clear:"Maaykkuka",next:"Adutha aksharam",seeResult:"Result kaanuka",hide:"Guide maraikkuka",show:"Guide kaanikkuka",trace:"Ee aksharathine trace cheyyuka:",pass:"Adipoli! Aksharam nannaayi cover aayi.",again:"Koncham ink kandilla — guide lines mela veendum ezhuthuka.",tooMuch:"Guide-inu purathu adhikam ink undu — maaychu guide lines-il maathram trace cheyyuka.",resultUnit:"aksharangal shariyaayi.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"},
+ ne:{intro:"Guide akshar maathi lekhera abhyas garnuhos. Alikati pachhi guide lukaera, samjhana bata lekhna prayas garnuhos!",check:"Check garnuhos",clear:"Saaf garnuhos",next:"Arko akshar",seeResult:"Result hernuhos",hide:"Guide lukaunuhos",show:"Guide dekhaunuhos",trace:"Yo akshar lai trace garnuhos:",pass:"Ramro! Akshar ramrari cover bhayo.",again:"Ali ink chhuto chha — guide ka rekha maathi feri lekhnuhos.",tooMuch:"Guide bahira dherai ink chha — saaf garera guide lines maathi matra trace garnuhos.",resultUnit:"akshar haru sahi bhae.",hira:"Hiragana",kata:"Katakana",kanji:"Kanji"}
 };
 function wStr(){return WSTR[LANG()]||WSTR.ta;}
-var writing=null,lastWritingMode="hira";
+var writing=null,lastWritingMode="hira",writingRoundAtRender=0;
 function writingList(mode){
   if(mode==="kata")return shuffle(D.kana.map(function(k){return {ch:k[1],sub:k[2],speak:k[1]};}));
   if(mode==="kanji")return shuffle(D.kanji.filter(function(k){return k.ch.length===1;}).map(function(k){return {ch:k.ch,sub:glossOf(k)+" · "+k.reading,speak:k.exJp};}));
@@ -1131,6 +1158,7 @@ function drawWriteGuide(){
     x.fillText(writing.list[writing.idx].ch,WRITE_SIZE/2,WRITE_SIZE/2+14);
   }
 }
+var WRITE_GRID=4,WRITE_GW=Math.ceil(WRITE_SIZE/WRITE_GRID);
 function computeWriteInk(){
   if(!writing)return;
   var off=document.createElement("canvas");off.width=WRITE_SIZE;off.height=WRITE_SIZE;
@@ -1138,14 +1166,22 @@ function computeWriteInk(){
   x.font="700 "+WRITE_FONT;x.fillStyle="#000";x.textAlign="center";x.textBaseline="middle";
   x.fillText(writing.list[writing.idx].ch,WRITE_SIZE/2,WRITE_SIZE/2+14);
   var d=x.getImageData(0,0,WRITE_SIZE,WRITE_SIZE).data;
-  var ink=[];
+  var ink=[],mask=new Uint8Array(WRITE_GW*WRITE_GW);
   for(var py=0;py<WRITE_SIZE;py+=2)for(var px=0;px<WRITE_SIZE;px+=2){
-    if(d[(py*WRITE_SIZE+px)*4+3]>90)ink.push([px,py]);
+    if(d[(py*WRITE_SIZE+px)*4+3]>90){
+      ink.push([px,py]);
+      var gx=Math.floor(px/WRITE_GRID),gy=Math.floor(py/WRITE_GRID);
+      for(var dy=-3;dy<=3;dy++)for(var dx=-3;dx<=3;dx++){
+        var nx=gx+dx,ny=gy+dy;
+        if(nx>=0&&ny>=0&&nx<WRITE_GW&&ny<WRITE_GW&&dx*dx+dy*dy<=10)mask[ny*WRITE_GW+nx]=1;
+      }
+    }
   }
   writing.ink=ink;
+  writing.mask=mask;
 }
 function writeCoverage(){
-  var uc=document.getElementById("writeUser");if(!uc||!writing||!writing.ink.length)return 0;
+  var uc=document.getElementById("writeUser");if(!uc||!writing||!writing.ink.length)return {recall:0,precision:0};
   var d=uc.getContext("2d").getImageData(0,0,WRITE_SIZE,WRITE_SIZE).data;
   var hit=0,R=7;
   for(var i=0;i<writing.ink.length;i++){
@@ -1156,7 +1192,16 @@ function writeCoverage(){
     }
     if(found)hit++;
   }
-  return hit/writing.ink.length;
+  var userTotal=0,userOnGuide=0;
+  if(writing.mask){
+    for(var uy=0;uy<WRITE_SIZE;uy+=WRITE_GRID)for(var ux=0;ux<WRITE_SIZE;ux+=WRITE_GRID){
+      if(d[(uy*WRITE_SIZE+ux)*4+3]>0){
+        userTotal++;
+        if(writing.mask[Math.floor(uy/WRITE_GRID)*WRITE_GW+Math.floor(ux/WRITE_GRID)])userOnGuide++;
+      }
+    }
+  }
+  return {recall:hit/writing.ink.length,precision:userTotal?userOnGuide/userTotal:0};
 }
 function renderWritingRound(fresh){
   var body=document.getElementById("writingGameBody");if(!body||!writing)return;
@@ -1210,20 +1255,22 @@ function renderWritingRound(fresh){
   var checkBtn=document.getElementById("writeCheck");
   if(checkBtn)checkBtn.addEventListener("click",writeCheck);
 }
-var writingRoundAtRender=0;
 function writeCheck(){
   if(!writing||writing.solved)return;
-  var pct=Math.round(writeCoverage()*100);
+  var res=writeCoverage();
+  var pct=Math.round(res.recall*100);
   var fb=document.getElementById("writeFeedback");if(!fb)return;
   var s=wStr();
-  if(pct>=80){
+  if(pct>=80&&res.precision>=0.65){
     writing.solved=true;writing.passed++;addXP(5);
     var last=writing.idx===writing.list.length-1;
     fb.innerHTML='<div class="q-explain"><strong>'+pct+'% — '+esc(s.pass)+'</strong>'+
-    '<div class="q-actions" style="justify-content:flex-start"><button class="btn btn-dark" id="writeNext">'+(last?"See result":esc(s.next))+' <svg><use href="#i-arrow"/></svg></button></div></div>';
+    '<div class="q-actions" style="justify-content:flex-start"><button class="btn btn-dark" id="writeNext">'+esc(last?s.seeResult:s.next)+' <svg><use href="#i-arrow"/></svg></button></div></div>';
     var nb=document.getElementById("writeNext");
     if(nb)nb.addEventListener("click",function(){writing.idx++;renderWritingRound(true);});
     var cb=document.getElementById("writeCheck");if(cb)cb.disabled=true;
+  }else if(pct>=80){
+    fb.innerHTML='<div class="q-explain bad"><strong>'+pct+'% — '+esc(s.tooMuch)+'</strong></div>';
   }else{
     fb.innerHTML='<div class="q-explain bad"><strong>'+pct+'% — '+esc(s.again)+'</strong></div>';
   }
@@ -1263,13 +1310,11 @@ if(builderCard)builderCard.addEventListener("click",function(){
   if(sg)sg.scrollIntoView({behavior:"smooth",block:"start"});
 });
 var writingCard=document.getElementById("writingModeCard");
-if(writingCard)writingCard.addEventListener("click",function(e){
-  e.stopImmediatePropagation();
+if(writingCard)writingCard.addEventListener("click",function(){
   var sg=document.getElementById("writingGame");
   if(sg)sg.scrollIntoView({behavior:"smooth",block:"start"});
   if(!writing)startWriting(lastWritingMode);
 });
-$$("#quizModes button").forEach(function(b){b.addEventListener("click",function(){startQuiz(b.getAttribute("data-quiz-mode"));});});
 var notesDlBtn=$("#notesDownloadBtn");
 if(notesDlBtn)notesDlBtn.addEventListener("click",downloadNotes);
 var notesPrBtn=$("#notesPrintBtn");
@@ -1282,6 +1327,10 @@ var langListEl=$("#langList");
 if(langListEl)langListEl.addEventListener("click",function(e){var b=e.target.closest("[data-lang-choose]");if(b&&!b.disabled)setLang(b.getAttribute("data-lang-choose"));});
 var langSearchEl=$("#langSearch");
 if(langSearchEl)langSearchEl.addEventListener("input",function(){settingsQuery=langSearchEl.value;renderSettings();});
+window.addEventListener("hashchange",function(){
+  var h=(location.hash||"").replace("#","");
+  if(h&&VIEWS.indexOf(h)>=0)showView(h);
+});
 var hash=(location.hash||"").replace("#","");
 if(hash&&VIEWS.indexOf(hash)>=0)showView(hash);else showView("today");
 })();

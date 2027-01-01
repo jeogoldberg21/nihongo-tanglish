@@ -14,7 +14,7 @@ kana: [
 combos: [
 {jp:"が ぎ ぐ げ ご", ro:"ga gi gu ge go", note:"か row + dakuten. ga sounds Tamil 'ga' pola."},
 {jp:"ざ じ ず ぜ ぞ", ro:"za ji zu ze zo", note:"さ row + dakuten. ji = 'ji' — Tamil-la illa, English 'jeep' pola."},
-{jp:"だ ぢ づ で ど", ro:"da ji zu de do", note:"た row + dakuten. ぢ づ romba rare, mostly 'ji zu' dhaan kekkuin."},
+{jp:"だ ぢ づ で ど", ro:"da ji zu de do", note:"た row + dakuten. ぢ づ romba rare, mostly 'ji zu' dhaan kekkum."},
 {jp:"ば び ぶ べ ぼ", ro:"ba bi bu be bo", note:"は row + dakuten. ha -> ba maaridum."},
 {jp:"ぱ ぴ ぷ ぺ ぽ", ro:"pa pi pu pe po", note:"は row + handakuten (゜). pa sound. Tamil 'pa' pola."},
 {jp:"きゃ きゅ きょ", ro:"kya kyu kyo", note:"Small ゃゅょ combination. Tamil-la indha sounds direct-ah illa."},
@@ -52,7 +52,7 @@ particles: [
   {jp:"うなぎを たべたいです。",ro:"Unagi o tabetai desu.",ta:"Enakku unagi saapida viruppam.",en:"I want to eat eel."},
   {jp:"みずを のみます。",ro:"Mizu o nomimasu.",ta:"Thanni kudikkiren.",en:"I drink water."}]},
 {id:"ni",jp:"に",ro:"ni",say:"Said ni",title:"Ni — to / at / in (endpoint)",role:"Destination, recipient, point in time, location of existence",
- tanglish:"Moodu use: (1) Pogura edam / kodukura aalu — palli-ku, teacher-ku. (2) Exact time — 7 manikku. (3) Oru thing irukkura edam — room-la. Ellame 'oru point-ku reach aaguradhu' nu nyabagam veikkalam.",
+ tanglish:"Moonu use: (1) Pogura edam / kodukura aalu — palli-ku, teacher-ku. (2) Exact time — 7 manikku. (3) Oru thing irukkura edam — room-la. Ellame 'oru point-ku reach aaguradhu' nu nyabagam veikkalam.",
  tamil:"(1)(2) Tamil '-ku / -ukku': palli-ku poren, 7 manikku. (3) Tamil '-la': room-la irukku. Tamil-la rendu suffix, Japanese-la onne ni — context-la purinjidum.",
  english:"To (destination/recipient), at (exact time), in/at (existence location).",
  mistake:"De kuda confuse pannaadha. Ni = endpoint (reach aagum edam). De = action nadakkura edam. 'Palli-ku poren' (ni) vs 'Palli-la padikkiren' (de).",
@@ -112,7 +112,7 @@ particles: [
  mistake:"Kara oda pair made (until). 'Kara ... made ...' = 'irundhu ... varai...' Tamil pattern same.",
  examples:[
   {jp:"チェンナイから きました。",ro:"Chennai kara kimashita.",ta:"Chennai-lerundhu vandhen.",en:"I came from Chennai."},
-  {jp:"あしたから はたらきます。",ro:"Ashita kara hatarakimasu.",ta:"Naaalaikku irundhu velai seiren.",en:"I will work from tomorrow."},
+  {jp:"あしたから はたらきます。",ro:"Ashita kara hatarakimasu.",ta:"Naalaikku irundhu velai seiren.",en:"I will work from tomorrow."},
   {jp:"9じから べんきょうします。",ro:"Ku-ji kara benkyou shimasu.",ta:"9 manikku irundhu padikkiren.",en:"I study from 9 o’clock."}]},
 {id:"made",jp:"まで",ro:"made",say:"Said made",title:"Made — until / up to",role:"Ending point (place or time)",
  tanglish:"'Varai' nu Tamil-la soluvom. Evi varai, evlo neram varai nu solla made.",
@@ -153,10 +153,10 @@ particles: [
  mistake:"Ore sentence-la ne-um yo-um rendu-um serthu use pannaadha. Choose one tone.",
  examples:[
   {jp:"これは ほんですよ。",ro:"Kore wa hon desu yo.",ta:"Idhu book dhaan paaru.",en:"This is a book, you know."},
-  {jp:"あしたは やすみですよ。",ro:"Ashita wa yasumi desu yo.",ta:"Naaalaikku leave dhaan paaru.",en:"Tomorrow is a holiday, actually."}]},
+  {jp:"あしたは やすみですよ。",ro:"Ashita wa yasumi desu yo.",ta:"Naalaikku leave dhaan paaru.",en:"Tomorrow is a holiday, actually."}]},
 {id:"shika",jp:"しか",ro:"shika",say:"Said shika",title:"Shika — only (with negative)",role:"Only, but verb must be negative",
  tanglish:"'Mattum dhaan' nu Tamil-la solluvom. Japanese-la shika-kku pin negative verb varum: 'yasai shika tabemasen' = kaaykarigal mattum dhaan saappidugiren (vera edhuvum saappidavillai).",
- tamil:"Tamil: 'kasi mattum dhaan saapduven / saapda maaten' pola negative feeling. Japanese grammar-la negative compulsory.",
+ tamil:"Tamil: 'kaaykarigal mattum dhaan saapduven (vera edhuvum saapda maaten)' pola negative feeling. Japanese grammar-la negative compulsory.",
  english:"Only — used with a negative predicate. Shika + negative form conveys ‘only … and nothing else.’",
  mistake:"Shika-kku negative verb/predicate thevai. 'Yasai shika tabemasen' enbadhu 'kaaykarigal mattum saappidugiren' enru porul; 'kaaykarigal saappida maatten' alla.",
  examples:[
@@ -268,7 +268,7 @@ vocabRaw: [
 ["Family & Body","あたま","atama","Head","Thalai"],
 ["Family & Body","め","me","Eye","Kannu"],
 ["Family & Body","みみ","mimi","Ear","Kaadhu"],
-["Family & Body","はな","hana","Nose / flower","Mookku / poo (context paathu)"],
+["Family & Body","はな","hana","Nose","Mookku"],
 ["Family & Body","くち","kuchi","Mouth","Vaai"],
 ["Family & Body","て","te","Hand / arm","Kai"],
 ["Family & Body","あし","ashi","Leg / foot","Kaal"],
@@ -337,7 +337,7 @@ vocabRaw: [
 ["Verbs","やすむ","yasumu","To rest / take holiday","Oidhu edukuradhu / rest"],
 ["Verbs","あるく","aruku","To walk","Nadakuradhu"],
 ["Adjectives I","あつい","atsui","Hot (weather)","Soodu / vedkai adhigam"],
-["Adjectives I","さむい","samui","Cold (weather)","Kulam"],
+["Adjectives I","さむい","samui","Cold (weather)","Kulir"],
 ["Adjectives I","つめたい","tsumetai","Cold to touch","Thottal kulira irukkum"],
 ["Adjectives I","あたたかい","atatakai","Warm","Idhamana soodu"],
 ["Adjectives I","おいしい","oishii","Delicious","Ruchi / semma tasty"],
@@ -352,7 +352,7 @@ vocabRaw: [
 ["Adjectives I","むずかしい","muzukashii","Difficult","Kashtam"],
 ["Adjectives I","やさしい","yasashii","Easy / kind","Easy / kind aalu"],
 ["Adjectives I","ひろい","hiroi","Spacious","Akandha idam"],
-["Adjectives I","あかるい","akarui","Bright","Oli nidram"],
+["Adjectives I","あかるい","akarui","Bright","Oli niraindhadhu / velicham"],
 ["Adjectives I","くらい","kurai","Dark","Iruttu"],
 ["Adjectives I","あぶない","abunai","Dangerous","Aabathu"],
 ["Adjectives Na","しずか","shizuka","Quiet","Amaidhiya"],
@@ -363,7 +363,7 @@ vocabRaw: [
 ["Adjectives Na","すき","suki","Like (favourite)","Enakku pidikkum"],
 ["Adjectives Na","きらい","kirai","Dislike","Enakku pidikaadhu"],
 ["Adjectives Na","じょうず","jouzu","Skillful at","Nalla seiradhu (skill)"],
-["Adjectives Na","へた","heta","Not good at","Seriya seiya maaten"],
+["Adjectives Na","へた","heta","Not good at","Seriya seiya theriyaadhu"],
 ["Nature & Weather","てんき","tenki","Weather","Vaanilai"],
 ["Nature & Weather","あめ","ame","Rain","Mazhai"],
 ["Nature & Weather","ゆき","yuki","Snow","Pani"],
@@ -378,7 +378,7 @@ vocabRaw: [
 ["Nature & Weather","はな","hana","Flower","Poo"],
 ["Nature & Weather","き","ki","Tree","Maram"],
 ["Nature & Weather","はる","haru","Spring","Vasantham (season)"],
-["Nature & Weather","なつ","natsu","Summer","Kodu (season)"],
+["Nature & Weather","なつ","natsu","Summer","Kodai (season)"],
 ["Nature & Weather","あき","aki","Autumn","Ilai udhirum season"],
 ["Nature & Weather","ふゆ","fuyu","Winter","Kulir kaalam"],
 ["School & Work","テスト","tesuto","Test / exam","Thervu (loan)"],
@@ -480,7 +480,7 @@ grammar: [
  tanglish:"Sentence end-la ka potta kelvi mudinjudhu. Apram question words: doko = enga, dare = yaaru, nani = enna, itsu = epo. Tamil-la kelvi word madhi, place konjam maarum.",
  english:"Add ka at end for yes/no questions. Question words: doko (where), dare (who), nani (what), itsu (when).",
  examples:[{jp:"がくせいですか？",ro:"Gakusei desu ka?",ta:"Maanavan-aa?"},{jp:"どこから きましたか。",ro:"Doko kara kimashita ka?",ta:"Enga irundhu vandheenga?"},{jp:"いま なんじですか。",ro:"Ima nan-ji desu ka?",ta:"Ippo evlo mani?"}],
- mistake:"Ka illama ‘?’ mattum vechu Japanese kelvi aagaaadhu. Spoken-la ka compulsory feel."},
+ mistake:"Ka illama ‘?’ mattum vechu Japanese kelvi aagaadhu. Spoken-la ka compulsory feel."},
 {id:"masu",title:"Masu verbs — polite non-past form",sub:"tabemasu · ikimasu · yomimasu",pattern:"わたしは ごはんを たべます。",patternRo:"Watashi wa gohan o tabemasu.",
  tanglish:"Verb + masu = polite non-past form. Context-la 'saappidugiren' allathu 'saappiduveen' enru porul varalaam. Japanese-il verb podhuvaaga kadaisiyil varum; particles ovvoru peyarchchollin pangaiyum kaattum.",
  english:"Verb + masu = polite non-past (present/future). Dictionary form minus -u, plus masu.",
@@ -524,7 +524,7 @@ grammar: [
 {id:"karaMade",title:"Kara ~ made, yori — irundhu / varai / vida",sub:"time & comparison patterns",pattern:"9じから 5じまで はたらきます。",patternRo:"Ku-ji kara go-ji made hatarakimasu.",
  tanglish:"Tamil pattern pola: ‘9 irundhu 5 varai’, ‘Chennai vida Tokyo kulira irukku’. Japanese-ilum thodakka idam kara, mudivu made, oppidu yori.",
  english:"kara = from, made = until, yori = than. A wa B yori adjective desu.",
- examples:[{jp:"9じから 5じまで はたらきます。",ro:"Ku-ji kara go-ji made hatarakimasu.",ta:"9 manikku irundhu 5 mani varai velai seiren."},{jp:"とうきょうは チェンナイより さむいです。",ro:"Tokyo wa Chennai yori samui desu.",ta:"Tokyo Chennai vida kulira irukku."},{jp:"あしたから にほんごを ならいます。",ro:"Ashita kara nihongo o naraimasu.",ta:"Naaalaikku irundhu Japanese kathukuren."}],
+ examples:[{jp:"9じから 5じまで はたらきます。",ro:"Ku-ji kara go-ji made hatarakimasu.",ta:"9 manikku irundhu 5 mani varai velai seiren."},{jp:"とうきょうは チェンナイより さむいです。",ro:"Tokyo wa Chennai yori samui desu.",ta:"Tokyo Chennai vida kulira irukku."},{jp:"あしたから にほんごを ならいます。",ro:"Ashita kara nihongo o naraimasu.",ta:"Naalaikku irundhu Japanese kathukuren."}],
  mistake:"Comparison-la noun order: standard (wa) first, compared thing + yori second, adjective last."}
 ],
 
@@ -540,7 +540,7 @@ phrases: [
 {who:"A",jp:"すみません、メニューを ください。",ro:"Sumimasen, menyuu o kudasai.",ta:"Mannichidunga, menu kudunga please."},
 {who:"B",jp:"こちらです。",ro:"Kochira desu.",ta:"Indhaanga (idhu dhaan)."},
 {who:"A",jp:"うなぎを ください。",ro:"Unagi o kudasai.",ta:"Unagi kudunga please."},
-{who:"B",jp:"のみものは？",ro:"Nomimono wa?",ta:"Kudikura thing enna vaenam?"},
+{who:"B",jp:"のみものは？",ro:"Nomimono wa?",ta:"Kudikura thing enna venum?"},
 {who:"A",jp:"おちゃを ください。",ro:"Ocha o kudasai.",ta:"Tea kudunga."},
 {who:"A",jp:"いただきます。",ro:"Itadakimasu.",ta:"Saapda start pandren — nandri feel oda."},
 {who:"A",jp:"ごちそうさまでした。おいしかったです！",ro:"Gochisousama deshita. Oishikatta desu!",ta:"Saapadu semma. Romba tasty!"}]},
@@ -562,7 +562,7 @@ phrases: [
 {who:"B",jp:"はい、そうですね。",ro:"Hai, sou desu ne.",ta:"Aama, apdi dhaan."},
 {who:"A",jp:"すみません、ちょっと。",ro:"Sumimasen, chotto.",ta:"Mannichidunga, konjam keluunga."},
 {who:"B",jp:"だいじょうぶですよ。",ro:"Daijoubu desu yo.",ta:"Parava illa paaru, okay."},
-{who:"A",jp:"ありがとうございます。ねほんごが すきです。",ro:"Arigatou gozaimasu. Nihongo ga suki desu.",ta:"Romba nandri. Enakku Japanese pidikkum."}]}
+{who:"A",jp:"ありがとうございます。にほんごが すきです。",ro:"Arigatou gozaimasu. Nihongo ga suki desu.",ta:"Romba nandri. Enakku Japanese pidikkum."}]}
 ]
 };
 window.N5DATA.vocab = window.N5DATA.vocabRaw.map(function(v,i){return {id:"v"+i,theme:v[0],jp:v[1],ro:v[2],en:v[3],ta:v[4]};});

@@ -198,13 +198,13 @@
     "Parivaar", "Mere pita (apne pita ke liye humble shabd)", "Meri maa",
     "Aapke pita / pitajee (respect)", "Aapki maa", "Mere bade bhai", "Meri badi behen",
     "Mera chhota bhai", "Meri chhoti behen", "Bachcha", "Sar", "Aankh", "Kaan",
-    "Naak / phool (context dekho)", "Munh", "Haath / baanh", "Pair / taang", "Ungli",
+    "Naak", "Munh", "Haath / baanh", "Pair / taang", "Ungli",
     "Pake hue chaawal / khana", "Sushi", "Unagi machhli (Japan special)", "Ramen noodle soup",
     "Curry (sambar jaisi style)", "Paani", "Chaa / hari chaa", "Coffee",
     "Gaay ka maans (beef)", "Suar ka maans (pork)", "Murgi ka maans (chicken)", "Anda",
     "Machhli", "Phal", "Seb", "Chhota santra jaisa phal", "Sabzi", "Bread (Portuguese se aaya shabd)",
     "School", "Vishvavidyalaya / college", "Company / office", "Station", "Ghar", "Kamra",
-    "Rasoi", "Mez / padhne ki table", "Kursi", "Darwaza (loan shabd)", "Khiraki / jhaal",
+    "Rasoi", "Mez / padhne ki table", "Kursi", "Darwaza (loan shabd)", "Khidki",
     "Kitaab", "Gaadi / car", "Bus", "Train", "Hawaai jahaaz", "Taxi", "Supermarket",
     "24 ghante khuli dukaan (convenience store)", "Aspataal", "Bank", "Pustakaalaya", "Kaksha / classroom",
     "Khana", "Peena", "Jaana", "Aana", "Lautna / ghar jaana", "Dekhna", "Sunna / sawal poochna",
@@ -213,7 +213,7 @@
     "Aaram karna / chhutti lena", "Chalna",
     "Garam (mausam)", "Thanda (mausam)", "Chhoone par thanda", "Gunguna / halka garam",
     "Tasty / swadisht", "Mehenga / uncha", "Sasta", "Bada", "Chhota", "Naya",
-    "Purana (cheez)", "Vyakta / busy", "Mazedaar / khushi wala", "Mushkil",
+    "Purana (cheez)", "Vyast / busy", "Mazedaar / khushi wala", "Mushkil",
     "Aasan / dayaalu vyakti", "Khula / bada sthaan", "Roshan", "Andhera", "Khatarnak",
     "Shaant", "Suvidhajanak / use karne mein aasan", "Swasth / urja bhara", "Khali samay wala",
     "Theek hai / koi baat nahi", "Pasand hai", "Na-pasand hai",
@@ -282,7 +282,7 @@
       mistake: "Te-form ke rule har verb par same nahi hote. Pehle aam verb yaad karo: itte, kite, nonde, kaite, mite (miru -> mite)." },
     { title: "Kara ~ made, yori — se / tak / se zyada",
       hinglish: "Hindi pattern hi hai: '9 se 5 tak', 'Chennai se Tokyo thanda'. Japanese mein bhi waise hi: shuruaat kara, aakhir made, tulna yori.",
-      ex: ["9 baje se 5 baje tak kaam karta hoon.", "Tokyo Chennai se thanda hai.", "Kal se Japanese seekhta hoon."],
+      ex: ["9 baje se 5 baje tak kaam karta hoon.", "Tokyo Chennai se thanda hai.", "Kal se Japanese seekhunga."],
       mistake: "Tulna mein noun ka order: standard (wa) pehle, jisse tulna hai woh + yori doosre, adjective aakhir mein." }
   ];
 

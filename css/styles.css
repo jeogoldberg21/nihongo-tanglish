@@ -385,8 +385,6 @@ a{color:var(--verm)}
   .sidebar,.topbar,.bottom-nav,.toast,.no-print{display:none!important}
   .app{display:block}
   .main{max-width:none;padding:0;background:none;background-image:none}
-  .view{display:none!important}
-  #view-notes{display:block!important}
   body{background:#fff}
 }
 
